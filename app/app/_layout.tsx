@@ -1,0 +1,73 @@
+import "react-native-gesture-handler";
+import "@/global.css";
+import { useEffect } from "react";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useFonts, Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
+import { View, ActivityIndicator, Image, Text } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import * as SplashScreen from "expo-splash-screen";
+import { C, FONTS } from "@/utils/theme";
+import React from "react";
+
+// Keep the splash screen visible while we fetch resources
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Amiri_400Regular,
+    Amiri_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded) {
+      // Small delay to show the logo before hiding splash
+      const timer = setTimeout(() => {
+        SplashScreen.hideAsync();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" }}>
+        <View className="items-center gap-4">
+          <Image 
+            source={require("../assets/images/splash-icon.png")} 
+            style={{ width: 180, height: 180, resizeMode: "contain" }}
+          />
+          <View className="items-center">
+            <Text className="text-3xl font-bold text-text-primary tracking-tight">
+              <Text className="text-gold">Iqrā</Text>
+            </Text>
+            <Text className="text-[10px] text-text-muted tracking-[4px] mt-1" style={{ fontFamily: FONTS.mono }}>
+              RECITATION IDENTIFIER
+            </Text>
+          </View>
+        </View>
+        <ActivityIndicator color={C.gold} size="small" style={{ position: "absolute", bottom: 60 }} />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="light" backgroundColor={C.bg} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: C.bg },
+          animation: "fade_from_bottom",
+          animationDuration: 350,
+        }}
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="listen"
+          options={{ animation: "fade", animationDuration: 400 }}
+        />
+      </Stack>
+    </SafeAreaProvider>
+  );
+}

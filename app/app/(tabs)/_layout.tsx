@@ -1,0 +1,60 @@
+import { Tabs } from "expo-router";
+import { View, Text, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { C, FONTS } from "@/utils/theme";
+import React from "react";
+
+const TABS = [
+  { name: "index",    label: "Home",     arabic: "البيت"   },
+  { name: "history",  label: "History",  arabic: "السجل"   },
+  { name: "settings", label: "Settings", arabic: "الإعداد" },
+] as const;
+
+function CustomTabBar({ state, navigation }: any) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ backgroundColor: "#070F07", paddingBottom: Math.max(insets.bottom, 12) }}>
+      <View className="h-px bg-green-dim mx-6" />
+      <View className="flex-row px-4 pt-2.5">
+        {state.routes.map((route: any, index: number) => {
+          const isFocused = state.index === index;
+          const tab = TABS[index];
+          return (
+            <TouchableOpacity
+              key={route.key}
+              onPress={() => { if (!isFocused) navigation.navigate(route.name); }}
+              className="flex-1 items-center justify-center py-1.5 gap-0.5 relative"
+              activeOpacity={0.7}
+            >
+              {isFocused && (
+                <View className="absolute top-[-2px] w-7 h-[3px] rounded-sm bg-gold" />
+              )}
+              <Text
+                className="text-base leading-5"
+                style={{ fontFamily: FONTS.arabic, color: isFocused ? C.gold : "#2A4A2A" }}
+              >
+                {tab.arabic}
+              </Text>
+              <Text
+                className="text-[10px] font-medium tracking-[0.5px]"
+                style={{ color: isFocused ? C.textSecondary : "#2A4A2A" }}
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export default function TabsLayout() {
+  return (
+    <Tabs tabBar={(props) => <CustomTabBar {...props} />} screenOptions={{ headerShown: false }}>
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="history" />
+      <Tabs.Screen name="settings" />
+    </Tabs>
+  );
+}
