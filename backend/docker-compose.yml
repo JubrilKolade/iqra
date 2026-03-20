@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quran_listen
+      POSTGRES_USER: quran
+      POSTGRES_PASSWORD: quran_secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quran -d quran_listen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://quran:quran_secret@db/quran_listen
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --workers 4
+
+  # Run this once to populate verse/word data
+  seed:
+    build: .
+    profiles: ["seed"]
+    environment:
+      DATABASE_URL: postgresql://quran:quran_secret@db/quran_listen
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python scripts/build_database.py
+
+  # Run this once to build the fingerprint DB (takes a while)
+  ingest:
+    build: .
+    profiles: ["ingest"]
+    environment:
+      DATABASE_URL: postgresql://quran:quran_secret@db/quran_listen
+    volumes:
+      - audio_cache:/app/audio_cache
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python scripts/ingest_audio.py --reciter mishary --surahs all --skip-existing
+
+volumes:
+  pgdata:
+  audio_cache:
