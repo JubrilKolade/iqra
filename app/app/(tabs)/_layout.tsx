@@ -6,6 +6,7 @@ import React from "react";
 
 const TABS = [
   { name: "index",    label: "Home",     arabic: "البيت"   },
+  { name: "browse",   label: "Browse",   arabic: "تصفح"    },
   { name: "history",  label: "History",  arabic: "السجل"   },
   { name: "settings", label: "Settings", arabic: "الإعداد" },
 ] as const;
@@ -19,6 +20,7 @@ function CustomTabBar({ state, navigation }: any) {
         {state.routes.map((route: any, index: number) => {
           const isFocused = state.index === index;
           const tab = TABS[index];
+          if (!tab) return null;
           return (
             <TouchableOpacity
               key={route.key}
@@ -53,6 +55,7 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={(props) => <CustomTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="browse" />
       <Tabs.Screen name="history" />
       <Tabs.Screen name="settings" />
     </Tabs>
