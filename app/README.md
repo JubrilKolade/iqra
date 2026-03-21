@@ -1,50 +1,51 @@
-# Welcome to your Expo app 👋
+# Iqrā Mobile App (Expo) 📱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This is the frontend for the **Iqrā** Quran recitation identifier, built with [Expo](https://expo.dev) and React Native.
 
-## Get started
+## ✨ Key Features
+- **Real-time Audio Recording**: High-quality 16kHz mono PCM recording using `expo-audio`.
+- **Client-side Fingerprinting**: Fast FFT and peak extraction implemented in pure JavaScript.
+- **Modern UI**: Dark-themed interface using **NativeWind v4** and **Reanimated 4**.
+- **Interactive Result Screen**: Word-by-word breakdown with synchronized translations.
+- **Audio Playback**: Stream professional recitations from EveryAyah.com.
 
-1. Install dependencies
+## 🚀 Get Started
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### 1. Install dependencies
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Configure Environment
+Create a `.env` file in this directory:
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:8000
+```
+*Note: If using an Android emulator, use `http://10.0.2.2:8000`.*
 
-## Learn more
+### 3. Start the app
+```bash
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## 🛠️ Technology Stack
+- **Framework**: Expo SDK 54 (React Native 0.81)
+- **Styling**: NativeWind v4 (Tailwind CSS)
+- **Animation**: React Native Reanimated 4
+- **Navigation**: Expo Router (File-based)
+- **Audio**: `expo-audio`, `expo-file-system`
+- **Storage**: `@react-native-async-storage/async-storage`
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 📂 Folder Structure
+- `app/`: Expo Router navigation and layouts.
+- `screens/`: Main UI screens (Home, Listening, Result, etc.).
+- `components/`: Reusable UI components.
+- `hooks/`: Custom hooks for audio and state management.
+- `services/`: API client and networking.
+- `utils/`: Audio processing and theme constants.
+- `store/`: Local state persistence (History).
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 📱 Development Notes
+- This app is optimized for iOS and Android.
+- Microphone permissions are required for the identification feature.
+- Ensure the backend is running for the identification feature to work.
