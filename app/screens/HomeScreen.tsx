@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { API_BASE_URL } from "@/services/api";
+import { TutorialOverlay } from "@/components/TutorialOverlay";
 import { C, FONTS } from "@/utils/theme";
 
 const { height } = Dimensions.get("window");
@@ -137,6 +138,8 @@ function DailyAyahCard() {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const [showTutorial, setShowTutorial] = React.useState(false);
+
   return (
     <View className="flex-1 bg-bg">
       <LinearGradient colors={[C.bg, "#071007", C.bg]} locations={[0, 0.5, 1]} className="absolute inset-0" />
@@ -155,9 +158,12 @@ export default function HomeScreen() {
                 RECITATION IDENTIFIER
               </Text>
             </View>
-            <View className="w-10 h-10 rounded-full bg-bg-card border border-green-dim items-center justify-center">
-              <Text className="text-lg opacity-40" style={{ fontFamily: FONTS.arabic, color: C.gold }}>ق</Text>
-            </View>
+            <TouchableOpacity 
+              onPress={() => setShowTutorial(true)}
+              className="w-10 h-10 rounded-full bg-bg-card border border-green-dim items-center justify-center"
+            >
+              <Text className="text-gold font-bold">?</Text>
+            </TouchableOpacity>
           </Animated.View>
         </View>
 
@@ -169,7 +175,7 @@ export default function HomeScreen() {
           {/* Mic zone */}
           <View className="flex-1 items-center justify-center my-8">
             <Animated.View entering={FadeIn.delay(400).duration(700)} className="items-center justify-center h-[240px]">
-              <View className="absolute inset-0 items-center justify-center " pointerEvents="none">
+              <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
                 <HaloRing delay={0} />
                 <HaloRing delay={900} />
                 <HaloRing delay={1800} />
@@ -187,6 +193,11 @@ export default function HomeScreen() {
           <View className="h-8" />
         </ScrollView>
       </SafeAreaView>
+
+      <TutorialOverlay 
+        visible={showTutorial} 
+        onClose={() => setShowTutorial(false)} 
+      />
     </View>
   );
 }
