@@ -1,6 +1,6 @@
 # Iqrā Backend (FastAPI)
 
-This is the backend service for the **Iqrā** mobile application. It provides an audio fingerprint-based search engine for the Quran, enabling "Shazam-like" identification of recited verses.
+This is the backend service for the **Iqrā** mobile application. It provides an audio fingerprint-based search engine for the Quran, enabling  identification of recited verses.
 
 ## 🚀 Features
 
