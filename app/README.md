@@ -5,7 +5,12 @@ This is the frontend for the **Iqrā** Quran recitation identifier, built with [
 ## ✨ Key Features
 - **Real-time Audio Recording**: High-quality 16kHz mono PCM recording using `expo-audio`.
 - **Client-side Fingerprinting**: Fast FFT and peak extraction implemented in pure JavaScript.
-- **Modern UI**: Dark-themed interface using **NativeWind v4** and **Reanimated 4**.
+- **History**: Keep track of your identified verses with offline persistence.
+- **Daily Reminders**: Set custom reminders to stay consistent with your Quranic goals.
+- **Memorization Mode**: Toggle Arabic text visibility and loop verses to aid in Hifz.
+- **Verse Reflections**: Save personal notes and deep thoughts (Tadabbur) for any ayah.
+- **Progress Dashboard**: Track your memorized verses and view all reflections in one place.
+- **Modern UI**: Dark-themed, minimalist interface with smooth animations.
 - **Interactive Result Screen**: Word-by-word breakdown with synchronized translations.
 - **Audio Playback**: Stream professional recitations from EveryAyah.com.
 
