@@ -1,23 +1,54 @@
 import "react-native-gesture-handler";
 import "@/global.css";
-import { useEffect } from "react";
-import { Stack } from "expo-router";
+import { useEffect, useRef } from "react";
+import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useFonts, Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
 import { View, ActivityIndicator, Image, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
+import * as Notifications from "expo-notifications";
 import { C, FONTS } from "@/utils/theme";
+import { NotificationService } from "@/services/NotificationService";
 import React from "react";
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const router = useRouter();
+  const notificationListener = useRef<Notifications.Subscription>();
+  const responseListener = useRef<Notifications.Subscription>();
+
   const [fontsLoaded] = useFonts({
     Amiri_400Regular,
     Amiri_700Bold,
   });
+
+  useEffect(() => {
+    // Setup Notifications
+    NotificationService.registerForPushNotificationsAsync();
+
+    notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
+      // Handle foreground notification
+      console.log("Notification received in foreground:", notification);
+    });
+
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
+      // Handle user tapping the notification
+      console.log("User tapped notification:", response);
+      router.push("/"); // Navigate to home or specific screen
+    });
+
+    return () => {
+      if (notificationListener.current) {
+        Notifications.removeNotificationSubscription(notificationListener.current);
+      }
+      if (responseListener.current) {
+        Notifications.removeNotificationSubscription(responseListener.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded) {

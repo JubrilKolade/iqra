@@ -57,7 +57,8 @@
           "microphonePermission": "Iqra needs your microphone to identify Quranic recitations."
         }
       ],
-      "expo-video"
+      "expo-video",
+      "@react-native-community/datetimepicker"
     ],
     "extra": {
       "router": {

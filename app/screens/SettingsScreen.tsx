@@ -1,11 +1,14 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Switch } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Text, ScrollView, TouchableOpacity, Switch, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { C, FONTS } from "@/utils/theme";
+import { reminderStore, ReminderSettings } from "@/store/reminderStore";
+import { NotificationService } from "@/services/NotificationService";
 
 const RECITERS = [
   { id: 1, name: "Mishary Al-Afasy",   arabic: "مشاري العفاسي",    flag: "🇰🇼" },
@@ -42,8 +45,11 @@ export default function SettingsScreen() {
   const [selectedReciter, setSelectedReciter] = useState(1);
   const [autoPlay, setAutoPlay] = useState(true);
   const [hapticsOn, setHapticsOn] = useState(true);
+  const [reminders, setReminders] = useState<ReminderSettings | null>(null);
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    // Load existing app settings
     AsyncStorage.getItem(SETTINGS_KEY).then((raw) => {
       if (!raw) return;
       try {
@@ -53,7 +59,35 @@ export default function SettingsScreen() {
         if (typeof s.haptics === "boolean") setHapticsOn(s.haptics);
       } catch {}
     });
+
+    // Load reminder settings
+    reminderStore.getSettings().then(setReminders);
   }, []);
+
+  const saveReminders = async (newSettings: ReminderSettings) => {
+    setReminders(newSettings);
+    await reminderStore.saveSettings(newSettings);
+    await NotificationService.scheduleReminder(newSettings);
+  };
+
+  const toggleReminders = async (enabled: boolean) => {
+    if (enabled) {
+      const token = await NotificationService.registerForPushNotificationsAsync();
+      if (!token && Platform.OS !== 'web') {
+        // Handle error if permission not granted
+      }
+    }
+    if (reminders) {
+      saveReminders({ ...reminders, enabled });
+    }
+  };
+
+  const onTimeChange = (event: any, selectedDate?: Date) => {
+    setShowTimePicker(Platform.OS === 'ios');
+    if (selectedDate && reminders) {
+      saveReminders({ ...reminders, time: selectedDate.toISOString() });
+    }
+  };
 
   const save = async (key: string, value: unknown) => {
     try {
@@ -100,12 +134,52 @@ export default function SettingsScreen() {
                         </Text>
                       </View>
                     </View>
-                    <View className={`w-5 h-5 rounded-full border-2 items-center justify-center ${isSelected ? "border-gold" : "border-green-mid"}`}>
-                      {isSelected && <View className="w-2.5 h-2.5 rounded-full bg-gold" />}
-                    </View>
+                    {isSelected && (
+                      <View className="w-5 h-5 rounded-full bg-gold items-center justify-center">
+                        <Text className="text-[10px] text-bg font-bold">✓</Text>
+                      </View>
+                    )}
                   </TouchableOpacity>
                 );
               })}
+            </View>
+          </Animated.View>
+
+          {/* Reminders */}
+          <Animated.View entering={FadeInDown.delay(150).duration(400)} className="mb-6">
+            <SectionHeader title="NOTIFICATIONS" />
+            <View className="bg-bg-card border border-green-dim rounded-card overflow-hidden">
+              <SettingRow 
+                label="Daily Reminders" 
+                sub="Get a nudge to read or listen to Quran every day."
+                right={
+                  <Switch 
+                    value={reminders?.enabled ?? false} 
+                    onValueChange={toggleReminders}
+                    trackColor={{ false: "#1a1a1a", true: C.gold }}
+                    thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
+                  />
+                }
+              />
+              {reminders?.enabled && (
+                <>
+                  <SettingRow 
+                    label="Reminder Time" 
+                    sub={new Date(reminders.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    onPress={() => setShowTimePicker(true)}
+                  />
+                  {showTimePicker && (
+                    <DateTimePicker
+                      value={new Date(reminders.time)}
+                      mode="time"
+                      is24Hour={false}
+                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                      onChange={onTimeChange}
+                      textColor={C.gold}
+                    />
+                  )}
+                </>
+              )}
             </View>
           </Animated.View>
 
