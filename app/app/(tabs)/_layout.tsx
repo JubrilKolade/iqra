@@ -7,6 +7,7 @@ import React from "react";
 const TABS = [
   { name: "index",    label: "Home",     arabic: "البيت"   },
   { name: "browse",   label: "Browse",   arabic: "تصفح"    },
+  { name: "memorize", label: "Memorize", arabic: "الحفظ"   },
   { name: "history",  label: "History",  arabic: "السجل"   },
   { name: "settings", label: "Settings", arabic: "الإعداد" },
 ] as const;
@@ -56,6 +57,7 @@ export default function TabsLayout() {
     <Tabs tabBar={(props) => <CustomTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="browse" />
+      <Tabs.Screen name="memorize" />
       <Tabs.Screen name="history" />
       <Tabs.Screen name="settings" />
     </Tabs>
