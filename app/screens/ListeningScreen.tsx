@@ -1,12 +1,13 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { View, Text, TouchableOpacity, Dimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import Svg, { Path } from "react-native-svg";
 import Animated, {
   useSharedValue, useAnimatedStyle,
   withRepeat, withTiming, withDelay, withSpring,
-  Easing, interpolate, FadeIn,
+  Easing, interpolate, FadeIn, useDerivedValue,
 } from "react-native-reanimated";
 import { RecordingState } from "@/hooks/useAudioRecorder";
 import { C, FONTS } from "@/utils/theme";
@@ -14,6 +15,73 @@ import { C, FONTS } from "@/utils/theme";
 const { width } = Dimensions.get("window");
 const BAR_COUNT = 40;
 const ORB_SIZE = 140;
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+// ── Flowing Sine Wave Visualizer ──────────────────────────────────────────────
+function SineWaveVisualizer({ active, metering }: { active: boolean; metering: number }) {
+  const phase = useSharedValue(0);
+  const amplitude = useSharedValue(0);
+
+  useEffect(() => {
+    if (active) {
+      phase.value = withRepeat(withTiming(Math.PI * 4, { duration: 2000, easing: Easing.linear }), -1, false);
+      amplitude.value = withSpring(Math.max(0.1, metering), { damping: 10 });
+    } else {
+      amplitude.value = withTiming(0, { duration: 500 });
+    }
+  }, [active, metering]);
+
+  const pathProps = useDerivedValue(() => {
+    const points = 60;
+    const step = width / points;
+    const amp = amplitude.value * 40;
+    let d = `M 0 40`;
+
+    for (let i = 0; i <= points; i++) {
+      const x = i * step;
+      // Combine multiple sine waves for a more organic feel
+      const y = 40 + 
+        Math.sin(i * 0.2 + phase.value) * amp + 
+        Math.sin(i * 0.1 - phase.value * 0.5) * (amp * 0.5);
+      d += ` L ${x} ${y}`;
+    }
+    return { d };
+  });
+
+  return (
+    <View className="h-24 w-full justify-center overflow-hidden">
+      <Svg height="80" width={width}>
+        <AnimatedPath
+          animatedProps={pathProps}
+          fill="none"
+          stroke={C.gold}
+          strokeWidth="2"
+          strokeOpacity="0.6"
+        />
+        {/* Secondary wave for depth */}
+        <AnimatedPath
+          animatedProps={useDerivedValue(() => {
+            const points = 60;
+            const step = width / points;
+            const amp = amplitude.value * 30;
+            let d = `M 0 40`;
+            for (let i = 0; i <= points; i++) {
+              const x = i * step;
+              const y = 40 + Math.sin(i * 0.15 + phase.value * 0.8) * amp;
+              d += ` L ${x} ${y}`;
+            }
+            return { d };
+          })}
+          fill="none"
+          stroke={C.gold}
+          strokeWidth="1"
+          strokeOpacity="0.3"
+        />
+      </Svg>
+    </View>
+  );
+}
 
 // ── Waveform bar ──────────────────────────────────────────────────────────────
 function WaveBar({ index, active, processing }: { index: number; active: boolean; processing: boolean }) {
@@ -180,10 +248,11 @@ const PHASES: Record<RecordingState, { line1: string; line2: string; sub: string
 interface Props {
   state: RecordingState;
   progress: number;
+  metering: number;
   onCancel: () => void;
 }
 
-export default function ListeningScreen({ state, progress, onCancel }: Props) {
+export default function ListeningScreen({ state, progress, metering, onCancel }: Props) {
   const isRecording = state === "recording";
   const isProcessing = state === "processing";
   const phase = PHASES[state];
@@ -226,13 +295,17 @@ export default function ListeningScreen({ state, progress, onCancel }: Props) {
           <ListeningOrb state={state} />
         </View>
 
-        {/* Waveform */}
-        <View className="px-8 pb-2 h-[72px] justify-end">
-          <View className="flex-row items-end gap-0.5 h-16">
-            {Array.from({ length: BAR_COUNT }).map((_, i) => (
-              <WaveBar key={i} index={i} active={isRecording} processing={isProcessing} />
-            ))}
-          </View>
+        {/* Waveform / Sine Wave */}
+        <View className="pb-2 h-[72px] justify-end">
+          {isRecording ? (
+            <SineWaveVisualizer active={isRecording} metering={metering} />
+          ) : (
+            <View className="px-8 flex-row items-end gap-0.5 h-16">
+              {Array.from({ length: BAR_COUNT }).map((_, i) => (
+                <WaveBar key={i} index={i} active={isRecording} processing={isProcessing} />
+              ))}
+            </View>
+          )}
         </View>
 
         {/* Progress */}

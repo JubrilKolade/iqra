@@ -15,6 +15,7 @@ export interface UseAudioRecorderReturn {
   cancel: () => void;
   reset: () => void;
   progress: number; // 0–1, recording progress
+  metering: number; // Current decibel level (0-1 approx)
 }
 
 const RECORD_DURATION_MS = 8000;
@@ -24,6 +25,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
   const [result, setResult] = useState<MatchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
+  const [metering, setMetering] = useState(0);
 
   const recordingOptions: any = {
     isMeteringEnabled: true,
@@ -134,6 +136,17 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
       progressIntervalRef.current = setInterval(() => {
         const elapsed = Date.now() - startTime;
         setProgress(Math.min(elapsed / RECORD_DURATION_MS, 1));
+        
+        // Update metering for visualizer
+        if (recorder.isRecording) {
+          const m = recorder.getStatus().metering;
+          if (m !== undefined) {
+            // Convert dB (-160 to 0) to a 0-1 range for the visualizer
+            // -60dB is typically a good floor for "silence" in mobile mics
+            const normalized = Math.max(0, (m + 60) / 60);
+            setMetering(normalized);
+          }
+        }
       }, 100);
 
       // 5. Auto-stop after 8 seconds
@@ -197,5 +210,5 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
     }
   }, [recorder]);
 
-  return { state, result, error, startListening, cancel, reset, progress };
+  return { state, result, error, startListening, cancel, reset, progress, metering };
 }

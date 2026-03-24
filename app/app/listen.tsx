@@ -9,7 +9,7 @@ import { C } from "@/utils/theme";
 
 export default function ListenRoute() {
   const router = useRouter();
-  const { state, result, error, startListening, cancel, reset, progress } = useAudioRecorder();
+  const { state, result, error, startListening, cancel, reset, progress, metering } = useAudioRecorder();
 
   useEffect(() => {
     startListening();
@@ -25,7 +25,7 @@ export default function ListenRoute() {
 
   return (
     <View className="flex-1 bg-bg">
-      <ListeningScreen state={state} progress={progress} onCancel={handleCancel} />
+      <ListeningScreen state={state} progress={progress} metering={metering} onCancel={handleCancel} />
       {state === "error" && (
         <Animated.View entering={FadeIn.delay(400)}
           className="absolute bottom-[72px] left-0 right-0 items-center">
