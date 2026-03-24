@@ -45,6 +45,7 @@ export default function SettingsScreen() {
   const [selectedReciter, setSelectedReciter] = useState(1);
   const [autoPlay, setAutoPlay] = useState(true);
   const [hapticsOn, setHapticsOn] = useState(true);
+  const [fontSize, setFontSize] = useState(24);
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
@@ -57,6 +58,7 @@ export default function SettingsScreen() {
         if (s.reciter_id) setSelectedReciter(s.reciter_id);
         if (typeof s.autoPlay === "boolean") setAutoPlay(s.autoPlay);
         if (typeof s.haptics === "boolean") setHapticsOn(s.haptics);
+        if (s.fontSize) setFontSize(s.fontSize);
       } catch {}
     });
 
@@ -180,6 +182,41 @@ export default function SettingsScreen() {
                   )}
                 </>
               )}
+            </View>
+          </Animated.View>
+
+          {/* Reading Preferences */}
+          <Animated.View entering={FadeInDown.delay(200).duration(400)} className="mb-6">
+            <SectionHeader title="READING EXPERIENCE" />
+            <View className="bg-bg-card border border-green-dim rounded-card overflow-hidden">
+              <View className="px-4 py-4 border-b border-green-dim">
+                <View className="flex-row justify-between items-center mb-4">
+                  <Text className="text-[14px] text-text-primary font-medium">Arabic Font Size</Text>
+                  <Text className="text-gold font-bold">{fontSize}px</Text>
+                </View>
+                <View className="flex-row items-center gap-4">
+                  <TouchableOpacity 
+                    onPress={() => { const n = Math.max(16, fontSize - 2); setFontSize(n); save("fontSize", n); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+                    className="w-10 h-10 rounded-xl bg-bg-elevated border border-green-dim items-center justify-center"
+                  >
+                    <Text className="text-text-primary text-xl">-</Text>
+                  </TouchableOpacity>
+                  <View className="flex-1 h-1 bg-green-dim rounded-full">
+                    <View style={{ width: `${((fontSize - 16) / 24) * 100}%` }} className="h-full bg-gold rounded-full" />
+                  </View>
+                  <TouchableOpacity 
+                    onPress={() => { const n = Math.min(40, fontSize + 2); setFontSize(n); save("fontSize", n); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+                    className="w-10 h-10 rounded-xl bg-bg-elevated border border-green-dim items-center justify-center"
+                  >
+                    <Text className="text-text-primary text-xl">+</Text>
+                  </TouchableOpacity>
+                </View>
+                <View className="mt-4 p-4 bg-bg rounded-xl border border-dashed border-green-dim items-center">
+                  <Text style={{ fontFamily: FONTS.arabic, fontSize: fontSize, color: C.textPrimary }}>
+                    بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                  </Text>
+                </View>
+              </View>
             </View>
           </Animated.View>
 

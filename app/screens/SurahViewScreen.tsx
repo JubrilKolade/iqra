@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown, FadeIn, FadeOut } from "react-native-reanimated";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "@/services/api";
 import { SurahInfo } from "@/utils/quranData";
 import { C, FONTS } from "@/utils/theme";
@@ -27,9 +28,16 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect }: VerseItemProps) 
   const [isMemorized, setIsMemorized] = useState(false);
   const [isRepeat, setIsRepeat] = useState(false);
   const [showArabic, setShowArabic] = useState(!isMemorizeMode);
+  const [fontSize, setFontSize] = useState(24);
 
   useEffect(() => {
     memorizationStore.isMemorized(verse.surah, verse.ayah).then(setIsMemorized);
+    AsyncStorage.getItem("quran_listen_settings_v1").then((raw) => {
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s.fontSize) setFontSize(s.fontSize);
+      }
+    });
   }, [verse.surah, verse.ayah]);
 
   useEffect(() => {
@@ -91,7 +99,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect }: VerseItemProps) 
             <Animated.Text 
               entering={FadeIn}
               className="text-right" 
-              style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: C.textPrimary, lineHeight: 48, writingDirection: "rtl" }}
+              style={{ fontFamily: FONTS.arabicBold, fontSize: fontSize, color: C.textPrimary, lineHeight: fontSize * 1.8, writingDirection: "rtl" }}
             >
               {verse.text_uthmani}
             </Animated.Text>
