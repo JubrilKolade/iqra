@@ -54,3 +54,23 @@ async def get_verse_context(request: Request, surah: int, ayah: int, before: int
         )
         result.append({**dict(v), "words": [dict(w) for w in words], "is_match": v["ayah"] == ayah})
     return {"context": result}
+
+
+@router.get("/search")
+async def search_verses(request: Request, q: str, limit: int = 20):
+    """Deep search across Arabic text and English translations."""
+    db = request.app.state.database
+    # Simple ILIKE search for both Arabic and English
+    # In production, you'd use PostgreSQL Full Text Search (tsvector)
+    query = f"%{q}%"
+    verses = await db.fetch_all(
+        "SELECT surah, ayah, verse_key, text_uthmani, text_transliteration, translation_en, "
+        "surah_name_english as surah_name "
+        "FROM verses "
+        "WHERE text_uthmani LIKE :q OR translation_en ILIKE :q "
+        "AND ayah > 0 "
+        "ORDER BY surah, ayah "
+        "LIMIT :limit",
+        values={"q": query, "limit": limit}
+    )
+    return {"query": q, "results": [dict(v) for v in verses]}

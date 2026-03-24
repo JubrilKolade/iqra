@@ -101,6 +101,13 @@ export async function fetchVerse(surah: number, ayah: number) {
 }
 
 /**
+ * Search all verses for specific keywords (Arabic or English).
+ */
+export async function searchVerses(query: string, limit: number = 20) {
+  return get<{ query: string; results: any[] }>(`/api/v1/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+}
+
+/**
  * Fetch the matched verse plus surrounding context.
  */
 export async function fetchVerseContext(
