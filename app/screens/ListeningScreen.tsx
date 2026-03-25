@@ -18,65 +18,76 @@ const ORB_SIZE = 140;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-// ── Flowing Sine Wave Visualizer ──────────────────────────────────────────────
+// ── Premium Multi-layered Wave Visualizer ──────────────────────────────────────
 function SineWaveVisualizer({ active, metering }: { active: boolean; metering: number }) {
   const phase = useSharedValue(0);
   const amplitude = useSharedValue(0);
 
   useEffect(() => {
     if (active) {
-      phase.value = withRepeat(withTiming(Math.PI * 4, { duration: 2000, easing: Easing.linear }), -1, false);
-      amplitude.value = withSpring(Math.max(0.1, metering), { damping: 10 });
+      phase.value = withRepeat(withTiming(Math.PI * 4, { duration: 2500, easing: Easing.linear }), -1, false);
     } else {
       amplitude.value = withTiming(0, { duration: 500 });
     }
-  }, [active, metering]);
+  }, [active]);
 
-  const pathProps = useDerivedValue(() => {
-    const points = 60;
+  // Update amplitude immediately when metering changes
+  useEffect(() => {
+    if (active) {
+      amplitude.value = withSpring(Math.max(0.1, metering), { 
+        damping: 12, 
+        stiffness: 100,
+        mass: 0.5
+      });
+    }
+  }, [metering, active]);
+
+  const generatePath = (points: number, ampMult: number, phaseShift: number, freqMult: number) => {
+    "worklet";
     const step = width / points;
-    const amp = amplitude.value * 40;
+    const amp = amplitude.value * ampMult;
     let d = `M 0 40`;
 
     for (let i = 0; i <= points; i++) {
       const x = i * step;
-      // Combine multiple sine waves for a more organic feel
       const y = 40 + 
-        Math.sin(i * 0.2 + phase.value) * amp + 
-        Math.sin(i * 0.1 - phase.value * 0.5) * (amp * 0.5);
+        Math.sin(i * 0.15 * freqMult + phase.value + phaseShift) * amp + 
+        Math.sin(i * 0.08 * freqMult - phase.value * 0.4) * (amp * 0.6);
       d += ` L ${x} ${y}`;
     }
-    return { d };
-  });
+    return d;
+  };
+
+  const path1 = useDerivedValue(() => ({ d: generatePath(60, 45, 0, 1) }));
+  const path2 = useDerivedValue(() => ({ d: generatePath(60, 35, Math.PI / 2, 0.8) }));
+  const path3 = useDerivedValue(() => ({ d: generatePath(60, 25, Math.PI, 1.2) }));
 
   return (
-    <View className="h-24 w-full justify-center overflow-hidden">
+    <View className="h-32 w-full justify-center overflow-hidden">
       <Svg height="80" width={width}>
+        {/* Deep background wave */}
         <AnimatedPath
-          animatedProps={pathProps}
+          animatedProps={path3}
           fill="none"
           stroke={C.gold}
-          strokeWidth="2"
-          strokeOpacity="0.6"
+          strokeWidth="1.5"
+          strokeOpacity="0.15"
         />
-        {/* Secondary wave for depth */}
+        {/* Mid-layer wave */}
         <AnimatedPath
-          animatedProps={useDerivedValue(() => {
-            const points = 60;
-            const step = width / points;
-            const amp = amplitude.value * 30;
-            let d = `M 0 40`;
-            for (let i = 0; i <= points; i++) {
-              const x = i * step;
-              const y = 40 + Math.sin(i * 0.15 + phase.value * 0.8) * amp;
-              d += ` L ${x} ${y}`;
-            }
-            return { d };
-          })}
+          animatedProps={path2}
+          fill="none"
+          stroke={C.goldBright}
+          strokeWidth="2"
+          strokeOpacity="0.3"
+        />
+        {/* Primary foreground wave with glow */}
+        <AnimatedPath
+          animatedProps={path1}
           fill="none"
           stroke={C.gold}
-          strokeWidth="1"
-          strokeOpacity="0.3"
+          strokeWidth="3"
+          strokeOpacity="0.8"
         />
       </Svg>
     </View>
