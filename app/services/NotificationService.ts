@@ -1,7 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
 import { ReminderSettings } from '../store/reminderStore';
+
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -14,6 +17,10 @@ Notifications.setNotificationHandler({
 export const NotificationService = {
   async registerForPushNotificationsAsync() {
     let token;
+
+    if (Platform.OS === 'android' && isExpoGo) {
+      console.warn('Android Push Notifications (remote) are not supported in Expo Go. Use a development build.');
+    }
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
