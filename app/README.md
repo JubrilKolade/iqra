@@ -14,22 +14,35 @@ This is the frontend for the **Iqrā** Quran recitation identifier, built with [
 - **Interactive Result Screen**: Word-by-word breakdown with synchronized translations.
 - **Audio Playback**: Stream professional recitations from EveryAyah.com.
 
-## 🚀 Get Started
+## ⚙️ Setup & Installation
 
-### 1. Install dependencies
+### 1. Prerequisites
+- [Node.js](https://nodejs.org/) (LTS)
+- [Expo Go](https://expo.dev/go) (for initial playground testing)
+- [EAS CLI](https://docs.expo.dev/build/setup/) (for development builds)
+
+### 2. Development Builds (Recommended)
+Starting with SDK 53, certain features like **Android Push Notifications (remote)** require a development build rather than Expo Go.
+
+1. Install `expo-dev-client`:
+   ```bash
+   npx expo install expo-dev-client
+   ```
+2. Create a development build:
+   ```bash
+   npx eas build --profile development --platform android
+   # or for iOS
+   npx eas build --profile development --platform ios
+   ```
+3. Run the development server:
+   ```bash
+   npx expo start --dev-client
+   ```
+
+### 3. Quick Start (Expo Go)
+For basic UI/UX testing without push notifications:
 ```bash
 npm install
-```
-
-### 2. Configure Environment
-Create a `.env` file in this directory:
-```bash
-EXPO_PUBLIC_API_URL=http://localhost:8000
-```
-*Note: If using an Android emulator, use `http://10.0.2.2:8000`.*
-
-### 3. Start the app
-```bash
 npx expo start
 ```
 
