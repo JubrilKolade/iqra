@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView, Dimensions } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, Dimensions, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
@@ -10,7 +10,7 @@ import Animated, {
   Easing, FadeIn, FadeInDown,
 } from "react-native-reanimated";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { API_BASE_URL } from "@/services/api";
+import { API_BASE_URL, fetchDailyAyah } from "@/services/api";
 import { TutorialOverlay } from "@/components/TutorialOverlay";
 import { C, FONTS } from "@/utils/theme";
 
@@ -94,7 +94,20 @@ function MicButton({ onPress }: { onPress: () => void }) {
 }
 
 function DailyAyahCard() {
-  const audioUrl = "https://everyayah.com/data/Alafasy_128kbps/070005.mp3"; // Surah 70, Ayah 5
+  const [ayah, setAyah] = React.useState<any>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    fetchDailyAyah()
+      .then(setAyah)
+      .catch(e => console.error("Daily ayah error:", e))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const audioUrl = ayah 
+    ? `https://everyayah.com/data/Alafasy_128kbps/${String(ayah.surah).padStart(3, "0")}${String(ayah.ayah).padStart(3, "0")}.mp3`
+    : "";
+  
   const player = useAudioPlayer(audioUrl);
   const status = useAudioPlayerStatus(player);
 
@@ -106,6 +119,16 @@ function DailyAyahCard() {
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
+
+  if (loading) {
+    return (
+      <View className="bg-bg-card border border-gold-dim/20 rounded-card p-6 mb-6 h-40 items-center justify-center">
+        <ActivityIndicator color={C.gold} />
+      </View>
+    );
+  }
+
+  if (!ayah) return null;
 
   return (
     <Animated.View entering={FadeInDown.delay(300).duration(600).springify()}
@@ -119,13 +142,15 @@ function DailyAyahCard() {
       </View>
       <Text className="text-right mb-4" 
         style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: C.textPrimary, lineHeight: 44, writingDirection: "rtl" }}>
-        فَاصْبِرْ صَبْرًا جَمِيلًا
+        {ayah.text_uthmani}
       </Text>
       <Text className="text-sm text-text-secondary italic mb-2" style={{ fontFamily: FONTS.serif }}>
-        "So be patient with gracious patience."
+        "{ayah.translation_en}"
       </Text>
       <View className="flex-row justify-between items-center mt-2">
-        <Text className="text-[10px] text-text-muted tracking-[1px]" style={{ fontFamily: FONTS.mono }}>SURAH AL-MA'ARIJ · 70:5</Text>
+        <Text className="text-[10px] text-text-muted tracking-[1px]" style={{ fontFamily: FONTS.mono }}>
+          SURAH {ayah.surah_name?.toUpperCase()} · {ayah.verse_key}
+        </Text>
         <TouchableOpacity 
           onPress={togglePlayback}
           className="w-8 h-8 rounded-full bg-gold items-center justify-center" activeOpacity={0.7}>
