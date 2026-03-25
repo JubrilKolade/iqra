@@ -108,6 +108,13 @@ export async function searchVerses(query: string, limit: number = 20) {
 }
 
 /**
+ * Fetch the daily ayah.
+ */
+export async function fetchDailyAyah() {
+  return get<any>("/api/v1/daily");
+}
+
+/**
  * Fetch the matched verse plus surrounding context.
  */
 export async function fetchVerseContext(
