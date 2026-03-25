@@ -74,3 +74,29 @@ async def search_verses(request: Request, q: str, limit: int = 20):
         values={"q": query, "limit": limit}
     )
     return {"query": q, "results": [dict(v) for v in verses]}
+
+
+@router.get("/daily")
+async def get_daily_ayah(request: Request):
+    """Return a 'Daily Ayah' — randomized but consistent for the same day."""
+    db = request.app.state.database
+    import datetime
+    
+    # Use today's date as a seed for consistent randomness per day
+    today = datetime.date.today()
+    seed = today.year * 1000 + today.month * 100 + today.day
+    
+    # Fetch a random ayah (using the seed if possible, otherwise simple random)
+    # For PostgreSQL, we can use setseed() or a custom order
+    sql = """
+        SELECT surah, ayah, verse_key, text_uthmani, translation_en, 
+               surah_name_english as surah_name
+        FROM verses 
+        WHERE ayah > 0 
+        ORDER BY MD5(verse_key || :seed)
+        LIMIT 1
+    """
+    row = await db.fetch_one(sql, values={"seed": str(seed)})
+    if not row:
+        raise HTTPException(status_code=404, detail="No verses found")
+    return dict(row)
