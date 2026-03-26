@@ -13,22 +13,39 @@ import { API_BASE_URL } from "@/services/api";
 import { SurahInfo } from "@/utils/quranData";
 import { C, FONTS } from "@/utils/theme";
 import { memorizationStore } from "@/store/memorizationStore";
+import { DownloadManager } from "@/services/DownloadManager";
+import { downloadStore } from "@/store/downloadStore";
 
 interface VerseItemProps {
   verse: any;
   index: number;
   isMemorizeMode: boolean;
   onReflect: (verse: any) => void;
+  isOffline: boolean;
+  reciterId: number;
 }
 
-function VerseItem({ verse, index, isMemorizeMode, onReflect }: VerseItemProps) {
-  const audioUrl = `https://everyayah.com/data/Alafasy_128kbps/${String(verse.surah).padStart(3, "0")}${String(verse.ayah).padStart(3, "0")}.mp3`;
+function VerseItem({ verse, index, isMemorizeMode, onReflect, isOffline, reciterId }: VerseItemProps) {
+  const [audioUrl, setAudioUrl] = useState(`https://everyayah.com/data/Alafasy_128kbps/${String(verse.surah).padStart(3, "0")}${String(verse.ayah).padStart(3, "0")}.mp3`);
+  
   const player = useAudioPlayer(audioUrl);
   const status = useAudioPlayerStatus(player);
   const [isMemorized, setIsMemorized] = useState(false);
   const [isRepeat, setIsRepeat] = useState(false);
   const [showArabic, setShowArabic] = useState(!isMemorizeMode);
   const [fontSize, setFontSize] = useState(24);
+
+  useEffect(() => {
+    const updateAudioSource = async () => {
+      if (isOffline) {
+        const localUri = await DownloadManager.getLocalAyahUri(verse.surah, verse.ayah, reciterId);
+        if (localUri) setAudioUrl(localUri);
+      } else {
+        setAudioUrl(`https://everyayah.com/data/Alafasy_128kbps/${String(verse.surah).padStart(3, "0")}${String(verse.ayah).padStart(3, "0")}.mp3`);
+      }
+    };
+    updateAudioSource();
+  }, [isOffline, verse.surah, verse.ayah, reciterId]);
 
   useEffect(() => {
     memorizationStore.isMemorized(verse.surah, verse.ayah).then(setIsMemorized);
@@ -151,8 +168,24 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
   const [isMemorizeMode, setIsMemorizeMode] = useState(false);
   const [reflectingVerse, setReflectingVerse] = useState<any>(null);
   const [reflectionText, setReflectionText] = useState("");
+  
+  const [isOffline, setIsOffline] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [reciterId, setReciterId] = useState(1);
 
   useEffect(() => {
+    // Load reciter and check offline status
+    const init = async () => {
+      const settings = await AsyncStorage.getItem("quran_listen_settings_v1");
+      const rId = settings ? JSON.parse(settings).reciter_id || 1 : 1;
+      setReciterId(rId);
+      
+      const offline = await downloadStore.isDownloaded(surah.id, rId);
+      setIsOffline(offline);
+    };
+    init();
+
     const fetchSurahData = async () => {
       try {
         setLoading(true);
@@ -168,6 +201,24 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
     };
     fetchSurahData();
   }, [surah.id]);
+
+  const handleDownload = async () => {
+    if (isOffline) {
+      await DownloadManager.deleteSurah(surah.id, reciterId);
+      setIsOffline(false);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    } else {
+      setIsDownloading(true);
+      const ayahNumbers = verses.map(v => v.ayah);
+      await DownloadManager.downloadSurah(surah.id, ayahNumbers, reciterId, (p) => {
+        setDownloadProgress(p);
+      });
+      setIsDownloading(false);
+      setIsOffline(true);
+      setDownloadProgress(0);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  };
 
   const saveReflection = async () => {
     if (!reflectionText.trim() || !reflectingVerse) return;
@@ -216,6 +267,21 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
             </Text>
           </TouchableOpacity>
 
+          <TouchableOpacity 
+            onPress={handleDownload}
+            disabled={isDownloading}
+            className={`w-10 h-10 rounded-full border items-center justify-center mr-3 ${isOffline ? "bg-gold border-gold" : "bg-bg-card border-green-dim"}`}
+          >
+            {isDownloading ? (
+              <View className="items-center justify-center">
+                <ActivityIndicator size="small" color={C.bg} />
+                <Text className="text-[8px] text-bg absolute font-bold">{Math.round(downloadProgress * 100)}%</Text>
+              </View>
+            ) : (
+              <Text className={isOffline ? "text-bg" : "text-gold"}>{isOffline ? "✓" : "↓"}</Text>
+            )}
+          </TouchableOpacity>
+
           <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: C.gold }}>{surah.name}</Text>
         </View>
 
@@ -245,6 +311,8 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
                 index={index} 
                 isMemorizeMode={isMemorizeMode}
                 onReflect={setReflectingVerse}
+                isOffline={isOffline}
+                reciterId={reciterId}
               />
             )}
             showsVerticalScrollIndicator={false}
