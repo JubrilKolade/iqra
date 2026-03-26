@@ -10,13 +10,16 @@ import Animated, { FadeInDown, Layout } from "react-native-reanimated";
 import { SURAH_LIST, SurahInfo } from "@/utils/quranData";
 import { C, FONTS } from "@/utils/theme";
 import { searchVerses } from "@/services/api";
+import { downloadStore, DownloadedSurah } from "@/store/downloadStore";
+import { useFocusEffect } from "expo-router";
 
 interface SurahItemProps {
   surah: SurahInfo;
   onPress: (surah: SurahInfo) => void;
+  isDownloaded?: boolean;
 }
 
-function SurahItem({ surah, onPress }: SurahItemProps) {
+function SurahItem({ surah, onPress, isDownloaded }: SurahItemProps) {
   return (
     <TouchableOpacity 
       onPress={() => onPress(surah)}
@@ -31,7 +34,14 @@ function SurahItem({ surah, onPress }: SurahItemProps) {
           <Text className="text-sm font-bold text-gold">{surah.id}</Text>
         </View>
         <View className="flex-1">
-          <Text className="text-[15px] font-bold text-text-primary">{surah.transliteration}</Text>
+          <View className="flex-row items-center gap-2">
+            <Text className="text-[15px] font-bold text-text-primary">{surah.transliteration}</Text>
+            {isDownloaded && (
+              <View className="bg-gold/10 px-1.5 py-0.5 rounded-full border border-gold/20">
+                <Text className="text-[8px] text-gold font-bold">OFFLINE</Text>
+              </View>
+            )}
+          </View>
           <Text className="text-xs text-text-muted mt-0.5">{surah.translation} • {surah.total_verses} Verses</Text>
         </View>
         <View className="items-end">
@@ -70,17 +80,31 @@ export default function BrowseScreen({ onSelectSurah }: { onSelectSurah: (surah:
   const [search, setSearch] = useState("");
   const [deepSearchResults, setDeepSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [searchMode, setSearchMode] = useState<"surah" | "verse">("surah");
+  const [searchMode, setSearchMode] = useState<"surah" | "verse" | "offline">("surah");
+  const [downloadedSurahs, setDownloadedSurahs] = useState<number[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      downloadStore.getDownloads().then(ds => {
+        setDownloadedSurahs(ds.map(d => d.surahId));
+      });
+    }, [])
+  );
 
   const filteredSurahs = useMemo(() => {
-    if (!search || searchMode === "verse") return SURAH_LIST;
+    let list = SURAH_LIST;
+    if (searchMode === "offline") {
+      list = SURAH_LIST.filter(s => downloadedSurahs.includes(s.id));
+    }
+    
+    if (!search || searchMode === "verse") return list;
     const s = search.toLowerCase();
-    return SURAH_LIST.filter(item => 
+    return list.filter(item => 
       item.transliteration.toLowerCase().includes(s) || 
       item.translation.toLowerCase().includes(s) ||
       item.id.toString() === s
     );
-  }, [search, searchMode]);
+  }, [search, searchMode, downloadedSurahs]);
 
   const performDeepSearch = useCallback(async (query: string) => {
     if (query.length < 3) {
@@ -120,6 +144,12 @@ export default function BrowseScreen({ onSelectSurah }: { onSelectSurah: (surah:
               <Text className={`text-[10px] font-bold tracking-widest ${searchMode === "surah" ? "text-bg" : "text-text-muted"}`}>SURAHS</Text>
             </TouchableOpacity>
             <TouchableOpacity 
+              onPress={() => { setSearchMode("offline"); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+              className={`flex-1 py-2 rounded-lg items-center ${searchMode === "offline" ? "bg-gold" : ""}`}
+            >
+              <Text className={`text-[10px] font-bold tracking-widest ${searchMode === "offline" ? "text-bg" : "text-text-muted"}`}>OFFLINE</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
               onPress={() => { setSearchMode("verse"); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
               className={`flex-1 py-2 rounded-lg items-center ${searchMode === "verse" ? "bg-gold" : ""}`}
             >
@@ -149,7 +179,7 @@ export default function BrowseScreen({ onSelectSurah }: { onSelectSurah: (surah:
           </View>
         </View>
 
-        {searchMode === "surah" ? (
+        {searchMode !== "verse" ? (
           <FlatList
             data={filteredSurahs}
             keyExtractor={(item) => item.id.toString()}
@@ -158,6 +188,7 @@ export default function BrowseScreen({ onSelectSurah }: { onSelectSurah: (surah:
               <Animated.View entering={FadeInDown.delay(index % 10 * 50).duration(400)}>
                 <SurahItem 
                   surah={item} 
+                  isDownloaded={downloadedSurahs.includes(item.id)}
                   onPress={(s) => {
                     Haptics.selectionAsync();
                     onSelectSurah(s);
