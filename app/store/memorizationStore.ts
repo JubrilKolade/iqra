@@ -2,6 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const MEM_STORE_KEY = 'iqra_memorization_v1';
 const REF_STORE_KEY = 'iqra_reflections_v1';
+const ACTIVITY_KEY = 'iqra_activity_v1';
+
+export interface Activity {
+  date: string; // YYYY-MM-DD
+}
 
 export interface MemorizedVerse {
   surah: number;
@@ -73,5 +78,57 @@ export const memorizationStore = {
     const refs = await this.getReflections();
     const filtered = refs.filter(r => r.id !== id);
     await AsyncStorage.setItem(REF_STORE_KEY, JSON.stringify(filtered));
+  },
+
+  // Activity & Streak Methods
+  async recordActivity(): Promise<void> {
+    const raw = await AsyncStorage.getItem(ACTIVITY_KEY);
+    const activities: Activity[] = raw ? JSON.parse(raw) : [];
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!activities.some(a => a.date === today)) {
+      activities.push({ date: today });
+      await AsyncStorage.setItem(ACTIVITY_KEY, JSON.stringify(activities));
+    }
+  },
+
+  async getStreak(): Promise<number> {
+    const raw = await AsyncStorage.getItem(ACTIVITY_KEY);
+    if (!raw) return 0;
+    
+    const activities: Activity[] = JSON.parse(raw);
+    if (activities.length === 0) return 0;
+
+    const dates = activities
+      .map(a => a.date)
+      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+
+    let streak = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    let currentDate = new Date(dates[0]);
+    currentDate.setHours(0, 0, 0, 0);
+
+    // If the last activity wasn't today or yesterday, streak is 0
+    const diffDays = (today.getTime() - currentDate.getTime()) / (1000 * 3600 * 24);
+    if (diffDays > 1) return 0;
+
+    streak = 1;
+    for (let i = 1; i < dates.length; i++) {
+      const prevDate = new Date(dates[i]);
+      prevDate.setHours(0, 0, 0, 0);
+      const diff = (currentDate.getTime() - prevDate.getTime()) / (1000 * 3600 * 24);
+      
+      if (diff === 1) {
+        streak++;
+        currentDate = prevDate;
+      } else if (diff === 0) {
+        continue;
+      } else {
+        break;
+      }
+    }
+    return streak;
   }
 };
