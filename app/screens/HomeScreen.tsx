@@ -12,6 +12,7 @@ import Animated, {
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { API_BASE_URL, fetchDailyAyah } from "@/services/api";
 import { TutorialOverlay } from "@/components/TutorialOverlay";
+import { memorizationStore } from "@/store/memorizationStore";
 import { C, FONTS } from "@/utils/theme";
 
 const { height } = Dimensions.get("window");
@@ -164,6 +165,10 @@ function DailyAyahCard() {
 export default function HomeScreen() {
   const router = useRouter();
   const [showTutorial, setShowTutorial] = React.useState(false);
+
+  useEffect(() => {
+    memorizationStore.recordActivity();
+  }, []);
 
   return (
     <View className="flex-1 bg-bg">
