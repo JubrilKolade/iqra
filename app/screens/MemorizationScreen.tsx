@@ -23,16 +23,19 @@ export default function MemorizationScreen() {
   const [activeTab, setActiveTab] = useState<"progress" | "reflections">("progress");
   const [memorized, setMemorized] = useState<MemorizedVerse[]>([]);
   const [reflections, setReflections] = useState<Reflection[]>([]);
+  const [streak, setStreak] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [m, r] = await Promise.all([
+    const [m, r, s] = await Promise.all([
       memorizationStore.getMemorized(),
-      memorizationStore.getReflections()
+      memorizationStore.getReflections(),
+      memorizationStore.getStreak()
     ]);
     setMemorized(m);
     setReflections(r);
+    setStreak(s);
     setLoading(false);
   }, []);
 
@@ -47,6 +50,25 @@ export default function MemorizationScreen() {
     setReflections(prev => prev.filter(r => r.id !== id));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
+
+  const surahProgress = useMemo(() => {
+    const counts: Record<number, number> = {};
+    memorized.forEach(m => {
+      counts[m.surah] = (counts[m.surah] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .map(([id, count]) => {
+        const surah = SURAH_LIST.find(s => s.id === Number(id));
+        return {
+          id: Number(id),
+          count,
+          total: surah?.total_verses || 1,
+          name: surah?.transliteration || "Unknown",
+          arabic: surah?.name || ""
+        };
+      })
+      .sort((a, b) => b.count / b.total - a.count / a.total);
+  }, [memorized]);
 
   return (
     <View className="flex-1 bg-bg">
@@ -65,11 +87,40 @@ export default function MemorizationScreen() {
             color={C.gold} 
           />
           <StatCard 
+            label="Streak" 
+            value={`${streak} days`} 
+            icon="🔥" 
+            color="#FF5A5F" 
+          />
+          <StatCard 
             label="Reflections" 
             value={reflections.length} 
             icon="✍️" 
             color={C.greenMid} 
           />
+        </View>
+
+        {/* Total Quran Progress */}
+        <View className="px-6 mb-6">
+          <View className="bg-bg-card border border-green-dim rounded-2xl p-5">
+            <View className="flex-row justify-between items-end mb-3">
+              <View>
+                <Text className="text-text-muted text-[10px] uppercase tracking-widest mb-1">Total Progress</Text>
+                <Text className="text-text-primary font-bold text-lg">
+                  {((memorized.length / 6236) * 100).toFixed(2)}%
+                </Text>
+              </View>
+              <Text className="text-text-muted text-[10px] font-medium">
+                {memorized.length} / 6236 Ayahs
+              </Text>
+            </View>
+            <View className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+              <View 
+                style={{ width: `${Math.max(1, (memorized.length / 6236) * 100)}%` }} 
+                className="h-full bg-gold rounded-full" 
+              />
+            </View>
+          </View>
         </View>
 
         {/* Tab Switcher */}
@@ -97,6 +148,35 @@ export default function MemorizationScreen() {
             data={memorized}
             keyExtractor={(item) => `${item.surah}:${item.ayah}`}
             contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }}
+            ListHeaderComponent={
+              surahProgress.length > 0 ? (
+                <View className="mb-8">
+                  <Text className="text-text-muted text-[10px] uppercase tracking-widest mb-4">Surah Progress</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6 px-6">
+                    {surahProgress.map((p) => (
+                      <View key={p.id} className="bg-bg-card border border-green-dim rounded-2xl p-4 mr-3 w-40">
+                        <View className="flex-row justify-between items-center mb-2">
+                          <Text className="text-text-primary font-bold text-xs" numberOfLines={1}>{p.name}</Text>
+                          <Text style={{ fontFamily: FONTS.arabic, color: C.gold, fontSize: 14 }}>{p.arabic}</Text>
+                        </View>
+                        <View className="flex-row justify-between items-end mb-1">
+                          <Text className="text-[10px] text-text-muted">{p.count} / {p.total}</Text>
+                          <Text className="text-[10px] text-gold font-bold">{Math.round((p.count / p.total) * 100)}%</Text>
+                        </View>
+                        <View className="h-1 bg-bg-elevated rounded-full overflow-hidden">
+                          <View 
+                            style={{ width: `${(p.count / p.total) * 100}%` }} 
+                            className="h-full bg-gold rounded-full" 
+                          />
+                        </View>
+                      </View>
+                    ))}
+                  </ScrollView>
+                  <View className="mt-8 border-b border-green-dim/30" />
+                  <Text className="text-text-muted text-[10px] uppercase tracking-widest mt-6 mb-4">Recent Verses</Text>
+                </View>
+              ) : null
+            }
             ListEmptyComponent={
               <View className="items-center justify-center py-20 bg-bg-card/50 border border-dashed border-green-dim rounded-3xl">
                 <Text className="text-3xl mb-4">📖</Text>
