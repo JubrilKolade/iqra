@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useFonts, Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
+import { ScheherazadeNew_400Regular, ScheherazadeNew_700Bold } from "@expo-google-fonts/scheherazade-new";
+import { NotoSansArabic_400Regular, NotoSansArabic_700Bold } from "@expo-google-fonts/noto-sans-arabic";
 import { View, ActivityIndicator, Image, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
@@ -17,12 +19,16 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const router = useRouter();
-  const notificationListener = useRef<Notifications.Subscription>();
-  const responseListener = useRef<Notifications.Subscription>();
+  const notificationListener = useRef<Notifications.Subscription>(null!);
+  const responseListener = useRef<Notifications.Subscription>(null!);
 
   const [fontsLoaded] = useFonts({
     Amiri_400Regular,
     Amiri_700Bold,
+    ScheherazadeNew_400Regular,
+    ScheherazadeNew_700Bold,
+    NotoSansArabic_400Regular,
+    NotoSansArabic_700Bold,
   });
 
   useEffect(() => {
