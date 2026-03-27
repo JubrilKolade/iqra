@@ -34,6 +34,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, isOffline, reciter
   const [isRepeat, setIsRepeat] = useState(false);
   const [showArabic, setShowArabic] = useState(!isMemorizeMode);
   const [fontSize, setFontSize] = useState(24);
+  const [fontFamily, setFontFamily] = useState("arabicBold");
 
   useEffect(() => {
     const updateAudioSource = async () => {
@@ -53,6 +54,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, isOffline, reciter
       if (raw) {
         const s = JSON.parse(raw);
         if (s.fontSize) setFontSize(s.fontSize);
+        if (s.fontFamily) setFontFamily(s.fontFamily);
       }
     });
   }, [verse.surah, verse.ayah]);
@@ -116,7 +118,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, isOffline, reciter
             <Animated.Text 
               entering={FadeIn}
               className="text-right" 
-              style={{ fontFamily: FONTS.arabicBold, fontSize: fontSize, color: C.textPrimary, lineHeight: fontSize * 1.8, writingDirection: "rtl" }}
+              style={{ fontFamily: FONTS[fontFamily as keyof typeof FONTS] || FONTS.arabicBold, fontSize: fontSize, color: C.textPrimary, lineHeight: fontSize * 1.8, writingDirection: "rtl" }}
             >
               {verse.text_uthmani}
             </Animated.Text>
