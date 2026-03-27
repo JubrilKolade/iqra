@@ -130,5 +130,19 @@ export const memorizationStore = {
       }
     }
     return streak;
+  },
+
+  async getActivityHistory(): Promise<{ date: string; count: number }[]> {
+    const raw = await AsyncStorage.getItem(ACTIVITY_KEY);
+    if (!raw) return [];
+    
+    const activities: Activity[] = JSON.parse(raw);
+    const history: Record<string, number> = {};
+    
+    activities.forEach(a => {
+      history[a.date] = (history[a.date] || 0) + 1;
+    });
+
+    return Object.entries(history).map(([date, count]) => ({ date, count }));
   }
 };
