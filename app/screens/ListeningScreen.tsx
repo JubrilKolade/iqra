@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect } from "react";
 import { View, Text, TouchableOpacity, Dimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -7,7 +7,7 @@ import Svg, { Path } from "react-native-svg";
 import Animated, {
   useSharedValue, useAnimatedStyle,
   withRepeat, withTiming, withDelay, withSpring,
-  Easing, interpolate, FadeIn, useDerivedValue,
+  Easing, interpolate, FadeIn, useAnimatedProps,
 } from "react-native-reanimated";
 import { RecordingState } from "@/hooks/useAudioRecorder";
 import { C, FONTS } from "@/utils/theme";
@@ -58,9 +58,9 @@ function SineWaveVisualizer({ active, metering }: { active: boolean; metering: n
     return d;
   };
 
-  const path1 = useDerivedValue(() => ({ d: generatePath(60, 45, 0, 1) }));
-  const path2 = useDerivedValue(() => ({ d: generatePath(60, 35, Math.PI / 2, 0.8) }));
-  const path3 = useDerivedValue(() => ({ d: generatePath(60, 25, Math.PI, 1.2) }));
+  const path1 = useAnimatedProps(() => ({ d: generatePath(60, 45, 0, 1) }));
+  const path2 = useAnimatedProps(() => ({ d: generatePath(60, 35, Math.PI / 2, 0.8) }));
+  const path3 = useAnimatedProps(() => ({ d: generatePath(60, 25, Math.PI, 1.2) }));
 
   return (
     <View className="h-32 w-full justify-center overflow-hidden">
