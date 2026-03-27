@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -8,6 +8,7 @@ import { useFocusEffect } from "expo-router";
 import { C, FONTS } from "@/utils/theme";
 import { memorizationStore, MemorizedVerse, Reflection } from "@/store/memorizationStore";
 import { SURAH_LIST } from "@/utils/quranData";
+import { ActivityChart } from "@/components/ActivityChart";
 
 function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: string; color: string }) {
   return (
@@ -24,18 +25,21 @@ export default function MemorizationScreen() {
   const [memorized, setMemorized] = useState<MemorizedVerse[]>([]);
   const [reflections, setReflections] = useState<Reflection[]>([]);
   const [streak, setStreak] = useState(0);
+  const [activityHistory, setActivityHistory] = useState<{ date: string; count: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [m, r, s] = await Promise.all([
+    const [m, r, s, h] = await Promise.all([
       memorizationStore.getMemorized(),
       memorizationStore.getReflections(),
-      memorizationStore.getStreak()
+      memorizationStore.getStreak(),
+      memorizationStore.getActivityHistory()
     ]);
     setMemorized(m);
     setReflections(r);
     setStreak(s);
+    setActivityHistory(h);
     setLoading(false);
   }, []);
 
@@ -102,6 +106,8 @@ export default function MemorizationScreen() {
 
         {/* Total Quran Progress */}
         <View className="px-6 mb-6">
+          <ActivityChart activities={activityHistory} />
+          
           <View className="bg-bg-card border border-green-dim rounded-2xl p-5">
             <View className="flex-row justify-between items-end mb-3">
               <View>
