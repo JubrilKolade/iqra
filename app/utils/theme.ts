@@ -38,8 +38,12 @@ export const FONTS = {
   // Used for Arabic text — beautiful Nastaliq-adjacent feel
   arabic: "Amiri_400Regular",
   arabicBold: "Amiri_700Bold",
+  scheherazade: "ScheherazadeNew_400Regular",
+  scheherazadeBold: "ScheherazadeNew_700Bold",
+  notoSans: "NotoSansArabic_400Regular",
+  notoSansBold: "NotoSansArabic_700Bold",
   // System serif for Latin
-  serif: "Georgia",
+  serif: "Amiri_400Regular",
   // Monospaced labels
   mono: "Courier New",
 } as const;
