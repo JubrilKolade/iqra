@@ -9,6 +9,8 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { C, FONTS } from "@/utils/theme";
 import { reminderStore, ReminderSettings } from "@/store/reminderStore";
 import { NotificationService } from "@/services/NotificationService";
+import { downloadStore } from "@/store/downloadStore";
+import { DownloadManager } from "@/services/DownloadManager";
 
 const RECITERS = [
   { id: 1, name: "Mishary Al-Afasy",   arabic: "مشاري العفاسي",    flag: "🇰🇼" },
@@ -46,6 +48,7 @@ export default function SettingsScreen() {
   const [autoPlay, setAutoPlay] = useState(true);
   const [hapticsOn, setHapticsOn] = useState(true);
   const [fontSize, setFontSize] = useState(24);
+  const [fontFamily, setFontFamily] = useState("arabicBold");
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
@@ -59,6 +62,7 @@ export default function SettingsScreen() {
         if (typeof s.autoPlay === "boolean") setAutoPlay(s.autoPlay);
         if (typeof s.haptics === "boolean") setHapticsOn(s.haptics);
         if (s.fontSize) setFontSize(s.fontSize);
+        if (s.fontFamily) setFontFamily(s.fontFamily);
       } catch {}
     });
 
@@ -82,6 +86,14 @@ export default function SettingsScreen() {
     if (reminders) {
       saveReminders({ ...reminders, enabled });
     }
+  };
+
+  const clearDownloads = async () => {
+    const ds = await downloadStore.getDownloads();
+    for (const d of ds) {
+      await DownloadManager.deleteSurah(d.surahId, d.reciterId);
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
   const onTimeChange = (event: any, selectedDate?: Date) => {
@@ -212,9 +224,28 @@ export default function SettingsScreen() {
                   </TouchableOpacity>
                 </View>
                 <View className="mt-4 p-4 bg-bg rounded-xl border border-dashed border-green-dim items-center">
-                  <Text style={{ fontFamily: FONTS.arabic, fontSize: fontSize, color: C.textPrimary }}>
+                  <Text style={{ fontFamily: FONTS[fontFamily as keyof typeof FONTS], fontSize: fontSize, color: C.textPrimary }}>
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                   </Text>
+                </View>
+
+                <View className="mt-6">
+                  <Text className="text-[14px] text-text-primary font-medium mb-3">Arabic Font Style</Text>
+                  <View className="flex-row gap-2">
+                    {[
+                      { id: "arabicBold", name: "Amiri" },
+                      { id: "scheherazadeBold", name: "Scheherazade" },
+                      { id: "notoSansBold", name: "Noto Sans" }
+                    ].map((f) => (
+                      <TouchableOpacity
+                        key={f.id}
+                        onPress={() => { setFontFamily(f.id); save("fontFamily", f.id); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+                        className={`flex-1 py-3 rounded-xl border items-center ${fontFamily === f.id ? "bg-gold border-gold" : "bg-bg-elevated border-green-dim"}`}
+                      >
+                        <Text className={`text-[10px] font-bold ${fontFamily === f.id ? "text-bg" : "text-text-muted"}`}>{f.name.toUpperCase()}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
                 </View>
               </View>
             </View>
@@ -227,29 +258,32 @@ export default function SettingsScreen() {
               <SettingRow
                 label="Auto-play word highlight"
                 sub="Animate word-by-word on result screen"
-                border={false}
                 right={
-                  <Switch value={autoPlay}
-                    onValueChange={(v) => { setAutoPlay(v); save("autoPlay", v); Haptics.selectionAsync(); }}
-                    trackColor={{ true: C.gold, false: C.greenDim }} thumbColor={C.textPrimary} />
+                  <Switch 
+                    value={autoPlay} 
+                    onValueChange={(v) => { setAutoPlay(v); save("autoPlay", v); Haptics.selectionAsync(); }} 
+                    trackColor={{ false: "#1a1a1a", true: C.gold }}
+                    thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
+                  />
                 }
               />
-            </View>
-          </Animated.View>
-
-          {/* Accessibility */}
-          <Animated.View entering={FadeInDown.delay(150).duration(400)} className="mb-6">
-            <SectionHeader title="ACCESSIBILITY" />
-            <View className="bg-bg-card border border-green-dim rounded-card overflow-hidden">
               <SettingRow
-                label="Haptic feedback"
-                sub="Vibration on button taps"
-                border={false}
+                label="Haptic Feedback"
+                sub="Subtle vibrations for interactions"
                 right={
-                  <Switch value={hapticsOn}
-                    onValueChange={(v) => { setHapticsOn(v); save("haptics", v); if (v) Haptics.selectionAsync(); }}
-                    trackColor={{ true: C.gold, false: C.greenDim }} thumbColor={C.textPrimary} />
+                  <Switch 
+                    value={hapticsOn} 
+                    onValueChange={(v) => { setHapticsOn(v); save("haptics", v); if (v) Haptics.selectionAsync(); }} 
+                    trackColor={{ false: "#1a1a1a", true: C.gold }}
+                    thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
+                  />
                 }
+              />
+              <SettingRow
+                label="Clear Offline Data"
+                sub="Remove all downloaded Surahs from your device"
+                onPress={clearDownloads}
+                border={false}
               />
             </View>
           </Animated.View>
