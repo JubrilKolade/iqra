@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { useAudioRecorder as useExpoAudioRecorder, RecordingPresets, AudioModule } from "expo-audio";
+import { useAudioRecorder as useExpoAudioRecorder, AudioModule } from "expo-audio";
 import * as FileSystem from "expo-file-system";
 import { decode } from "base-64";
 import { fingerprintAudio, resampleTo16k } from "@/utils/audioFingerprint";
@@ -121,8 +121,8 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
     try {
       // 2. Configure audio mode
       await AudioModule.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
+        allowsRecording: true,
+        playsInSilentMode: true,
       });
 
       // 3. Start recording (16kHz mono WAV)
@@ -159,14 +159,14 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
       setState("processing");
 
       await recorder.stop();
-      await AudioModule.setAudioModeAsync({ allowsRecordingIOS: false });
+      await AudioModule.setAudioModeAsync({ allowsRecording: false });
 
       const uri = recorder.uri;
       if (!uri) throw new Error("No recording URI");
 
       // 6. Read file as base64 → ArrayBuffer
       const base64 = await FileSystem.readAsStringAsync(uri, {
-        encoding: FileSystem.EncodingType.Base64,
+        encoding: "base64",
       });
       // Decode base64 to binary
       const binaryStr = decode(base64);
