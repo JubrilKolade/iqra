@@ -11,6 +11,8 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
@@ -74,6 +76,7 @@ export const NotificationService = {
           sound: true,
         },
         trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.CALENDAR,
           hour,
           minute,
           weekday: weekday + 1, // Expo uses 1-7 for Sunday-Saturday
