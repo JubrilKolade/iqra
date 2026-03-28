@@ -6,7 +6,7 @@ import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown, Layout } from "react-native-reanimated";
 import { useFocusEffect } from "expo-router";
 import { C, FONTS } from "@/utils/theme";
-import { memorizationStore, MemorizedVerse, Reflection } from "@/store/memorizationStore";
+import { memorizationStore, MemorizedVerse, Reflection, QuizAttempt } from "@/store/memorizationStore";
 import { SURAH_LIST } from "@/utils/quranData";
 import { ActivityChart } from "@/components/ActivityChart";
 
@@ -21,25 +21,28 @@ function StatCard({ label, value, icon, color }: { label: string; value: string 
 }
 
 export default function MemorizationScreen() {
-  const [activeTab, setActiveTab] = useState<"progress" | "reflections">("progress");
+  const [activeTab, setActiveTab] = useState<"progress" | "reflections" | "quizzes">("progress");
   const [memorized, setMemorized] = useState<MemorizedVerse[]>([]);
   const [reflections, setReflections] = useState<Reflection[]>([]);
   const [streak, setStreak] = useState(0);
   const [activityHistory, setActivityHistory] = useState<{ date: string; count: number }[]>([]);
+  const [quizzes, setQuizzes] = useState<QuizAttempt[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [m, r, s, h] = await Promise.all([
+    const [m, r, s, h, q] = await Promise.all([
       memorizationStore.getMemorized(),
       memorizationStore.getReflections(),
       memorizationStore.getStreak(),
-      memorizationStore.getActivityHistory()
+      memorizationStore.getActivityHistory(),
+      memorizationStore.getQuizHistory()
     ]);
     setMemorized(m);
     setReflections(r);
     setStreak(s);
     setActivityHistory(h);
+    setQuizzes(q);
     setLoading(false);
   }, []);
 
@@ -102,6 +105,12 @@ export default function MemorizationScreen() {
             icon="✍️" 
             color={C.greenMid} 
           />
+          <StatCard 
+            label="Quizzes" 
+            value={quizzes.length} 
+            icon="🎯" 
+            color="#4A90E2" 
+          />
         </View>
 
         {/* Total Quran Progress */}
@@ -135,13 +144,19 @@ export default function MemorizationScreen() {
             onPress={() => { setActiveTab("progress"); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
             className={`flex-1 py-3 rounded-l-xl border-y border-l items-center ${activeTab === "progress" ? "bg-gold border-gold" : "bg-bg-card border-green-dim"}`}
           >
-            <Text className={`text-xs font-bold ${activeTab === "progress" ? "text-bg" : "text-text-muted"}`}>PROGRESS</Text>
+            <Text className={`text-[10px] font-bold ${activeTab === "progress" ? "text-bg" : "text-text-muted"}`}>PROGRESS</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             onPress={() => { setActiveTab("reflections"); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
-            className={`flex-1 py-3 rounded-r-xl border items-center ${activeTab === "reflections" ? "bg-gold border-gold" : "bg-bg-card border-green-dim"}`}
+            className={`flex-1 py-3 border items-center ${activeTab === "reflections" ? "bg-gold border-gold" : "bg-bg-card border-green-dim"}`}
           >
-            <Text className={`text-xs font-bold ${activeTab === "reflections" ? "text-bg" : "text-text-muted"}`}>REFLECTIONS</Text>
+            <Text className={`text-[10px] font-bold ${activeTab === "reflections" ? "text-bg" : "text-text-muted"}`}>REFLECTIONS</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            onPress={() => { setActiveTab("quizzes"); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+            className={`flex-1 py-3 rounded-r-xl border items-center ${activeTab === "quizzes" ? "bg-gold border-gold" : "bg-bg-card border-green-dim"}`}
+          >
+            <Text className={`text-[10px] font-bold ${activeTab === "quizzes" ? "text-bg" : "text-text-muted"}`}>QUIZZES</Text>
           </TouchableOpacity>
         </View>
 
@@ -214,7 +229,7 @@ export default function MemorizationScreen() {
               );
             }}
           />
-        ) : (
+        ) : activeTab === "reflections" ? (
           <FlatList
             data={reflections}
             keyExtractor={(item) => item.id}
@@ -234,20 +249,50 @@ export default function MemorizationScreen() {
                 layout={Layout.springify()}
                 className="bg-bg-card border border-green-dim rounded-2xl p-5 mb-4"
               >
-                <View className="flex-row items-center justify-between mb-3">
-                  <View className="flex-row items-center gap-2">
-                    <Text className="text-gold text-[10px] font-bold tracking-widest uppercase">
-                      {item.surahName} • Ayah {item.ayah}
-                    </Text>
-                    <Text className="text-text-muted text-[10px]">• {new Date(item.date).toLocaleDateString()}</Text>
-                  </View>
+                <View className="flex-row justify-between items-center mb-3">
+                  <Text className="text-gold text-[10px] font-bold uppercase tracking-widest">{item.surahName} • {item.surah}:{item.ayah}</Text>
                   <TouchableOpacity onPress={() => deleteReflection(item.id)}>
-                    <Text className="text-danger text-[10px] font-bold">DELETE</Text>
+                    <Text className="text-text-muted text-xs">Delete</Text>
                   </TouchableOpacity>
                 </View>
-                <Text className="text-text-primary leading-6 italic text-sm">"{item.text}"</Text>
+                <Text className="text-text-primary text-sm leading-6 italic">"{item.text}"</Text>
+                <Text className="text-text-ghost text-[9px] mt-3 uppercase tracking-widest">{new Date(item.date).toLocaleDateString()}</Text>
               </Animated.View>
             )}
+          />
+        ) : (
+          <FlatList
+            data={quizzes}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }}
+            ListEmptyComponent={
+              <View className="items-center justify-center py-20 bg-bg-card/50 border border-dashed border-green-dim rounded-3xl">
+                <Text className="text-3xl mb-4">🎯</Text>
+                <Text className="text-text-primary font-bold text-lg mb-1">No quizzes taken</Text>
+                <Text className="text-text-muted text-center px-10 text-xs leading-5">
+                  Take a Hifz Challenge on any verse to test your memorization.
+                </Text>
+              </View>
+            }
+            renderItem={({ item, index }) => {
+              const s = SURAH_LIST.find(sl => sl.id === item.surah);
+              return (
+                <Animated.View 
+                  entering={FadeInDown.delay(index * 50)}
+                  layout={Layout.springify()}
+                  className="bg-bg-card border border-green-dim rounded-2xl p-5 mb-4 flex-row items-center"
+                >
+                  <View className="flex-1">
+                    <Text className="text-gold text-[10px] font-bold uppercase tracking-widest">{s?.transliteration} • {item.surah}:{item.ayah}</Text>
+                    <Text className="text-text-primary font-bold mt-1">Challenge Attempt</Text>
+                    <Text className="text-text-ghost text-[9px] mt-1 uppercase tracking-widest">{new Date(item.date).toLocaleDateString()}</Text>
+                  </View>
+                  <View className={`w-12 h-12 rounded-full items-center justify-center border ${item.score === 1 ? "border-green-mid bg-green-mid/10" : "border-gold bg-gold/10"}`}>
+                    <Text className={`text-xs font-bold ${item.score === 1 ? "text-green-mid" : "text-gold"}`}>{Math.round(item.score * 100)}%</Text>
+                  </View>
+                </Animated.View>
+              );
+            }}
           />
         )}
       </SafeAreaView>
