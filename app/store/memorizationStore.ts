@@ -3,6 +3,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const MEM_STORE_KEY = 'iqra_memorization_v1';
 const REF_STORE_KEY = 'iqra_reflections_v1';
 const ACTIVITY_KEY = 'iqra_activity_v1';
+const QUIZ_KEY = 'iqra_quiz_v1';
+
+export interface QuizAttempt {
+  id: string;
+  surah: number;
+  ayah: number;
+  score: number; // 0-1
+  date: string;
+}
 
 export interface Activity {
   date: string; // YYYY-MM-DD
@@ -144,5 +153,25 @@ export const memorizationStore = {
     });
 
     return Object.entries(history).map(([date, count]) => ({ date, count }));
+  },
+
+  // Quiz Methods
+  async getQuizHistory(): Promise<QuizAttempt[]> {
+    const raw = await AsyncStorage.getItem(QUIZ_KEY);
+    return raw ? JSON.parse(raw) : [];
+  },
+
+  async recordQuizAttempt(surah: number, ayah: number, score: number): Promise<void> {
+    const history = await this.getQuizHistory();
+    const attempt: QuizAttempt = {
+      id: Math.random().toString(36).substring(7),
+      surah,
+      ayah,
+      score,
+      date: new Date().toISOString()
+    };
+    history.unshift(attempt);
+    await AsyncStorage.setItem(QUIZ_KEY, JSON.stringify(history.slice(0, 100))); // Keep last 100
+    await this.recordActivity();
   }
 };
