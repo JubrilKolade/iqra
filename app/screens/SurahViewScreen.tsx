@@ -15,17 +15,19 @@ import { C, FONTS } from "@/utils/theme";
 import { memorizationStore } from "@/store/memorizationStore";
 import { DownloadManager } from "@/services/DownloadManager";
 import { downloadStore } from "@/store/downloadStore";
+import { QuizModal } from "@/components/QuizModal";
 
 interface VerseItemProps {
   verse: any;
   index: number;
   isMemorizeMode: boolean;
   onReflect: (verse: any) => void;
+  onQuiz: (verse: any) => void;
   isOffline: boolean;
   reciterId: number;
 }
 
-function VerseItem({ verse, index, isMemorizeMode, onReflect, isOffline, reciterId }: VerseItemProps) {
+function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, isOffline, reciterId }: VerseItemProps) {
   const [audioUrl, setAudioUrl] = useState(`https://everyayah.com/data/Alafasy_128kbps/${String(verse.surah).padStart(3, "0")}${String(verse.ayah).padStart(3, "0")}.mp3`);
   
   const player = useAudioPlayer(audioUrl);
@@ -142,6 +144,14 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, isOffline, reciter
       {/* Action Buttons */}
       <View className="flex-row items-center justify-end mt-4 gap-3">
         <TouchableOpacity 
+          onPress={() => onQuiz(verse)}
+          className="px-4 py-2 rounded-full bg-gold/10 border border-gold/20 flex-row items-center gap-2"
+        >
+          <Text className="text-[12px] text-gold font-bold">Quiz</Text>
+          <Text className="text-[10px]">🎯</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
           onPress={() => onReflect(verse)}
           className="px-4 py-2 rounded-full bg-bg-elevated border border-green-dim flex-row items-center gap-2"
         >
@@ -170,6 +180,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
   const [isMemorizeMode, setIsMemorizeMode] = useState(false);
   const [reflectingVerse, setReflectingVerse] = useState<any>(null);
   const [reflectionText, setReflectionText] = useState("");
+  const [quizzingVerse, setQuizzingVerse] = useState<any>(null);
   
   const [isOffline, setIsOffline] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
@@ -313,6 +324,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
                 index={index} 
                 isMemorizeMode={isMemorizeMode}
                 onReflect={setReflectingVerse}
+                onQuiz={setQuizzingVerse}
                 isOffline={isOffline}
                 reciterId={reciterId}
               />
@@ -320,6 +332,15 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
             showsVerticalScrollIndicator={false}
           />
         )}
+
+        {/* Quiz Modal */}
+        <QuizModal
+          visible={quizzingVerse !== null}
+          surah={quizzingVerse?.surah}
+          ayah={quizzingVerse?.ayah}
+          surahName={surah.transliteration}
+          onClose={() => setQuizzingVerse(null)}
+        />
 
         {/* Reflection Modal */}
         <Modal
