@@ -1,6 +1,6 @@
 /**
- * theme.ts — Design system tokens
- * Aesthetic: Sacred Manuscript — dark forest + aged gold + luminous Arabic
+ * Aesthetic:
+ * — Design system tokens Sacred Manuscript — dark forest + aged gold + luminous Arabic
  */
 
 export const C = {
