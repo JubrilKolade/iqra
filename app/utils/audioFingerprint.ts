@@ -1,5 +1,4 @@
 /**
- * audioFingerprint.ts
  * ────────────────────
  * Client-side audio fingerprinting — mirrors the Python backend algorithm.
  * 
