@@ -5,8 +5,8 @@ const DOWNLOAD_STORE_KEY = 'iqra_downloads_v1';
 export interface DownloadedSurah {
   surahId: number;
   reciterId: number;
-  localPath: string; // Base directory for this surah's ayahs
-  ayahs: number[]; // List of ayahs downloaded
+  localPath: string; 
+  ayahs: number[]; 
   timestamp: string;
 }
 
