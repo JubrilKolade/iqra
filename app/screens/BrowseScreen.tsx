@@ -1,6 +1,3 @@
-/**
- * BrowseScreen.tsx — NativeWind v4
- */
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { View, Text, FlatList, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
