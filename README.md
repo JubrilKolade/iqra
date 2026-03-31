@@ -8,10 +8,10 @@
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                   React Native App (Expo)                │
-│                                                          │
+│                   React Native App (Expo)               │
+│                                                         │
 │  [Mic] → record 8s PCM audio → FFT → Constellation      │
-│       → fingerprint hashes → POST /identify              │
+│       → fingerprint hashes → POST /identify             │
 └──────────────────────┬──────────────────────────────────┘
                        │ HTTPS
 ┌──────────────────────▼──────────────────────────────────┐
