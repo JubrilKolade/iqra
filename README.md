@@ -15,11 +15,11 @@
 └──────────────────────┬──────────────────────────────────┘
                        │ HTTPS
 ┌──────────────────────▼──────────────────────────────────┐
-│              Python FastAPI Backend                      │
-│                                                          │
-│  /identify  →  hash lookup in PostgreSQL                 │
-│             →  return surah + ayah + offset              │
-│  /verse/:key → quran.com proxy (words, translation)      │
+│              Python FastAPI Backend                     │
+│                                                         │
+│  /identify  →  hash lookup in PostgreSQL                │
+│             →  return surah + ayah + offset             │
+│  /verse/:key → quran.com proxy (words, translation)     │
 └──────────────────────┬──────────────────────────────────┘
                        │
 ┌──────────────────────▼──────────────────────────────────┐
