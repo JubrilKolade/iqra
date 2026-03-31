@@ -1,6 +1,6 @@
 # Iqrā Mobile App (Expo) 📱
 
-This is the frontend for the **Iqrā** Quran recitation identifier, built with [Expo](https://expo.dev) and React Native.
+This is the frontend for the **Iqrā** Quran recitation identifier, built with [Expo](https://expo.dev) and React Native
 
 ## ✨ Key Features
 - **Real-time Audio Recording**: High-quality 16kHz mono PCM recording using `expo-audio`.
