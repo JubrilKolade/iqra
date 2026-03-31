@@ -23,8 +23,8 @@
 └──────────────────────┬──────────────────────────────────┘
                        │
 ┌──────────────────────▼──────────────────────────────────┐
-│                PostgreSQL Database                       │
-│                                                          │
+│                PostgreSQL Database                      │
+│                                                         │
 │  fingerprints(hash, surah, ayah, time_offset)           │
 │  verses(key, arabic, transliteration, translation)      │
 │  words(verse_key, position, arabic, trans, meaning)     │
