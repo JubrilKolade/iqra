@@ -1,6 +1,6 @@
 # Iqra 🕌
 
-> Audio fingerprint-based recitation identification with word-by-word breakdown.
+> Audio fingerprint-based recitation identification with word-by-word breakdown
 
 ---
 
