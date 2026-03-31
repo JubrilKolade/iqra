@@ -117,4 +117,4 @@ npm install
 npx expo start
 ```
 
-Set `API_BASE_URL` in `services/api.ts` to your backend URL.
+Set `API_BASE_URL` in `services/api.ts` to your backend URL
