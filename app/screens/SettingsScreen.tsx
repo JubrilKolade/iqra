@@ -96,6 +96,12 @@ export default function SettingsScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
+  const resetOnboarding = async () => {
+    await AsyncStorage.removeItem("iqra_onboarding_completed_v1");
+    alert("Onboarding will show next time you restart the app.");
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
   const onTimeChange = (event: any, selectedDate?: Date) => {
     setShowTimePicker(Platform.OS === 'ios');
     if (selectedDate && reminders) {
@@ -283,6 +289,11 @@ export default function SettingsScreen() {
                 label="Clear Offline Data"
                 sub="Remove all downloaded Surahs from your device"
                 onPress={clearDownloads}
+              />
+              <SettingRow
+                label="Reset App Tour"
+                sub="Show the introductory walkthrough again"
+                onPress={resetOnboarding}
                 border={false}
               />
             </View>
