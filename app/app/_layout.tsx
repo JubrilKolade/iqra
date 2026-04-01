@@ -10,15 +10,20 @@ import { View, ActivityIndicator, Image, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 import * as Notifications from "expo-notifications";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { C, FONTS } from "@/utils/theme";
 import { NotificationService } from "@/services/NotificationService";
-import React from "react";
+import OnboardingScreen from "@/screens/OnboardingScreen";
+import React, { useState } from "react";
+
+const ONBOARDING_KEY = "iqra_onboarding_completed_v1";
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const router = useRouter();
+  const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
   const notificationListener = useRef<Notifications.Subscription>(null!);
   const responseListener = useRef<Notifications.Subscription>(null!);
 
@@ -32,6 +37,11 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
+    // Check if onboarding is completed
+    AsyncStorage.getItem(ONBOARDING_KEY).then((val) => {
+      setShowOnboarding(val !== "true");
+    });
+
     // Setup Notifications
     NotificationService.registerForPushNotificationsAsync();
 
@@ -66,7 +76,7 @@ export default function RootLayout() {
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || showOnboarding === null) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" }}>
         <View className="items-center gap-4">
@@ -85,6 +95,20 @@ export default function RootLayout() {
         </View>
         <ActivityIndicator color={C.gold} size="small" style={{ position: "absolute", bottom: 60 }} />
       </View>
+    );
+  }
+
+  if (showOnboarding) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="light" backgroundColor={C.bg} />
+        <OnboardingScreen 
+          onFinish={() => {
+            AsyncStorage.setItem(ONBOARDING_KEY, "true");
+            setShowOnboarding(false);
+          }} 
+        />
+      </SafeAreaProvider>
     );
   }
 
