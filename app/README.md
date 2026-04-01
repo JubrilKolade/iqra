@@ -11,6 +11,7 @@ This is the frontend for the **Iqrā** Quran recitation identifier, built with [
 - **Verse Reflections**: Save personal notes and deep thoughts (Tadabbur) for any ayah.
 - **Advanced Progress Tracking**: Monitor your memorization streak, total Quran progress, and Surah-specific completion bars.
 - **Offline Mode**: Download Surahs for offline listening and reading, perfect for travel or areas with limited connectivity.
+- **Onboarding Experience**: A beautiful, guided walkthrough for new users to explore key features.
 - **Progress Dashboard**: Track your memorized verses and view all reflections in one place.
 - **Modern UI**: Dark-themed, minimalist interface with smooth animations.
 - **Interactive Result Screen**: Word-by-word breakdown with synchronized translations.
