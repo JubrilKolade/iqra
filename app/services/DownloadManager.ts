@@ -1,10 +1,7 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { downloadStore, DownloadedSurah } from '../store/downloadStore';
 
-// In Expo SDK 54, documentDirectory is available but may not be in the main type definition namespace.
-// We use a safe access pattern to handle both legacy and new Paths-based APIs.
-const documentDirectory = (FileSystem as any).documentDirectory ?? (FileSystem as any).Paths?.document?.uri;
-const BASE_DOWNLOAD_DIR = `${documentDirectory}${documentDirectory?.endsWith('/') ? '' : '/'}surahs/`;
+const BASE_DOWNLOAD_DIR = `${FileSystem.documentDirectory}surahs/`;
 
 export const DownloadManager = {
   async ensureDir(surahId: number, reciterId: number): Promise<string> {
