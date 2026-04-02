@@ -31,6 +31,8 @@ export interface Reflection {
   text: string;
   date: string;
   surahName?: string;
+  arabic?: string;
+  translation?: string;
 }
 
 export const memorizationStore = {
@@ -67,7 +69,7 @@ export const memorizationStore = {
     return raw ? JSON.parse(raw) : [];
   },
 
-  async addReflection(surah: number, ayah: number, text: string, surahName?: string): Promise<Reflection> {
+  async addReflection(surah: number, ayah: number, text: string, surahName?: string, arabic?: string, translation?: string): Promise<Reflection> {
     const refs = await this.getReflections();
     const newRef: Reflection = {
       id: Math.random().toString(36).substring(7),
@@ -76,7 +78,9 @@ export const memorizationStore = {
       verseKey: `${surah}:${ayah}`,
       text,
       date: new Date().toISOString(),
-      surahName
+      surahName,
+      arabic,
+      translation
     };
     refs.unshift(newRef);
     await AsyncStorage.setItem(REF_STORE_KEY, JSON.stringify(refs));
