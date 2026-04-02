@@ -19,6 +19,7 @@ export const C = {
 
   // Greens
   green:       "#4A8A4A",
+  greenBright: "#6BBF6B",
   greenMid:    "#2E5A2E",
   greenDim:    "#1E3A1E",
   greenFaint:  "#0F1E0F",
