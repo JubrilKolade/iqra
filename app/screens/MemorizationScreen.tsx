@@ -9,6 +9,7 @@ import { C, FONTS } from "@/utils/theme";
 import { memorizationStore, MemorizedVerse, Reflection, QuizAttempt } from "@/store/memorizationStore";
 import { SURAH_LIST } from "@/utils/quranData";
 import { ActivityChart } from "@/components/ActivityChart";
+import { ShareModal } from "@/components/ShareModal";
 
 function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: string; color: string }) {
   return (
@@ -27,6 +28,7 @@ export default function MemorizationScreen() {
   const [streak, setStreak] = useState(0);
   const [activityHistory, setActivityHistory] = useState<{ date: string; count: number }[]>([]);
   const [quizzes, setQuizzes] = useState<QuizAttempt[]>([]);
+  const [sharingData, setSharingData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
@@ -251,9 +253,21 @@ export default function MemorizationScreen() {
               >
                 <View className="flex-row justify-between items-center mb-3">
                   <Text className="text-gold text-[10px] font-bold uppercase tracking-widest">{item.surahName} • {item.surah}:{item.ayah}</Text>
-                  <TouchableOpacity onPress={() => deleteReflection(item.id)}>
-                    <Text className="text-text-muted text-xs">Delete</Text>
-                  </TouchableOpacity>
+                  <View className="flex-row gap-4">
+                    <TouchableOpacity onPress={() => {
+                      setSharingData({
+                        arabic: item.arabic || "...",
+                        translation: item.translation || "...",
+                        info: `${item.surahName} • ${item.surah}:${item.ayah}`,
+                        reflection: item.text
+                      });
+                    }}>
+                      <Text className="text-gold text-xs">Share</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => deleteReflection(item.id)}>
+                      <Text className="text-text-muted text-xs">Delete</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
                 <Text className="text-text-primary text-sm leading-6 italic">"{item.text}"</Text>
                 <Text className="text-text-ghost text-[9px] mt-3 uppercase tracking-widest">{new Date(item.date).toLocaleDateString()}</Text>
@@ -295,6 +309,11 @@ export default function MemorizationScreen() {
             }}
           />
         )}
+        <ShareModal 
+          visible={!!sharingData} 
+          onClose={() => setSharingData(null)} 
+          data={sharingData} 
+        />
       </SafeAreaView>
     </View>
   );
