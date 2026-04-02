@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useAudioRecorder as useExpoAudioRecorder, AudioModule } from "expo-audio";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import { decode } from "base-64";
 import { fingerprintAudio, resampleTo16k } from "@/utils/audioFingerprint";
 import { identifyRecitation, MatchResult } from "@/services/api";
