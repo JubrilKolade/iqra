@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, Modal, ActivityIndicator, ScrollView, Platform, KeyboardAvoidingView } from 'react-native';
-import { BlurView } from 'expo-blur';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn, FadeOut, ScaleInCenter, Layout } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { API_BASE_URL } from '@/services/api';
 import { C, FONTS } from '@/utils/theme';
 import { memorizationStore } from '@/store/memorizationStore';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface Word {
   surah: number;
@@ -122,7 +122,7 @@ export const QuizModal = ({ visible, surah, ayah, surahName, onClose }: Props) =
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-center items-center bg-black/80 px-6">
         <Animated.View 
-          entering={ScaleInCenter} 
+          entering={ZoomIn} 
           className="bg-bg-card border border-green-dim w-full rounded-3xl overflow-hidden max-h-[80%]"
         >
           <LinearGradient colors={["#0F1E0F", "#071007"]} className="p-6">
