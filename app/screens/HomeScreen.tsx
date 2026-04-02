@@ -14,6 +14,7 @@ import { API_BASE_URL, fetchDailyAyah } from "@/services/api";
 import { TutorialOverlay } from "@/components/TutorialOverlay";
 import { memorizationStore } from "@/store/memorizationStore";
 import { C, FONTS } from "@/utils/theme";
+import { ShareModal } from "@/components/ShareModal";
 
 const { height } = Dimensions.get("window");
 
@@ -97,6 +98,7 @@ function MicButton({ onPress }: { onPress: () => void }) {
 function DailyAyahCard() {
   const [ayah, setAyah] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
+  const [sharing, setSharing] = React.useState(false);
 
   React.useEffect(() => {
     fetchDailyAyah()
@@ -152,12 +154,29 @@ function DailyAyahCard() {
         <Text className="text-[10px] text-text-muted tracking-[1px]" style={{ fontFamily: FONTS.mono }}>
           SURAH {ayah.surah_name?.toUpperCase()} · {ayah.verse_key}
         </Text>
-        <TouchableOpacity 
-          onPress={togglePlayback}
-          className="w-8 h-8 rounded-full bg-gold items-center justify-center" activeOpacity={0.7}>
-          <Text className="text-xs text-bg font-bold">{status.playing ? "Ⅱ" : "▶"}</Text>
-        </TouchableOpacity>
+        <View className="flex-row items-center gap-3">
+          <TouchableOpacity 
+            onPress={() => setSharing(true)}
+            className="w-8 h-8 rounded-full bg-gold/10 border border-gold/20 items-center justify-center" activeOpacity={0.7}>
+            <Text className="text-xs">📤</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            onPress={togglePlayback}
+            className="w-8 h-8 rounded-full bg-gold items-center justify-center" activeOpacity={0.7}>
+            <Text className="text-xs text-bg font-bold">{status.playing ? "Ⅱ" : "▶"}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
+
+      <ShareModal 
+        visible={sharing}
+        onClose={() => setSharing(false)}
+        data={{
+          arabic: ayah.text_uthmani,
+          translation: ayah.translation_en,
+          info: `Surah ${ayah.surah_name} • ${ayah.verse_key}`
+        }}
+      />
     </Animated.View>
   );
 }
