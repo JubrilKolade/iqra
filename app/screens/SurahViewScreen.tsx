@@ -13,6 +13,7 @@ import { memorizationStore } from "@/store/memorizationStore";
 import { DownloadManager } from "@/services/DownloadManager";
 import { downloadStore } from "@/store/downloadStore";
 import { QuizModal } from "@/components/QuizModal";
+import { ShareModal } from "@/components/ShareModal";
 
 interface VerseItemProps {
   verse: any;
@@ -20,11 +21,12 @@ interface VerseItemProps {
   isMemorizeMode: boolean;
   onReflect: (verse: any) => void;
   onQuiz: (verse: any) => void;
+  onShare: (verse: any) => void;
   isOffline: boolean;
   reciterId: number;
 }
 
-function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, isOffline, reciterId }: VerseItemProps) {
+function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, isOffline, reciterId }: VerseItemProps) {
   const [audioUrl, setAudioUrl] = useState(`https://everyayah.com/data/Alafasy_128kbps/${String(verse.surah).padStart(3, "0")}${String(verse.ayah).padStart(3, "0")}.mp3`);
   
   const player = useAudioPlayer(audioUrl);
@@ -141,6 +143,13 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, isOffline,
       {/* Action Buttons */}
       <View className="flex-row items-center justify-end mt-4 gap-3">
         <TouchableOpacity 
+          onPress={() => onShare(verse)}
+          className="w-10 h-10 rounded-full bg-gold/10 border border-gold/20 items-center justify-center"
+        >
+          <Text className="text-xs">📤</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
           onPress={() => onQuiz(verse)}
           className="px-4 py-2 rounded-full bg-gold/10 border border-gold/20 flex-row items-center gap-2"
         >
@@ -178,6 +187,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
   const [reflectingVerse, setReflectingVerse] = useState<any>(null);
   const [reflectionText, setReflectionText] = useState("");
   const [quizzingVerse, setQuizzingVerse] = useState<any>(null);
+  const [sharingVerse, setSharingVerse] = useState<any>(null);
   
   const [isOffline, setIsOffline] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
@@ -236,7 +246,9 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
       reflectingVerse.surah, 
       reflectingVerse.ayah, 
       reflectionText,
-      surah.transliteration
+      surah.transliteration,
+      reflectingVerse.text_uthmani,
+      reflectingVerse.translation_en
     );
     setReflectingVerse(null);
     setReflectionText("");
@@ -322,6 +334,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
                 isMemorizeMode={isMemorizeMode}
                 onReflect={setReflectingVerse}
                 onQuiz={setQuizzingVerse}
+                onShare={setSharingVerse}
                 isOffline={isOffline}
                 reciterId={reciterId}
               />
@@ -337,6 +350,17 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
           ayah={quizzingVerse?.ayah}
           surahName={surah.transliteration}
           onClose={() => setQuizzingVerse(null)}
+        />
+
+        {/* Share Modal */}
+        <ShareModal
+          visible={sharingVerse !== null}
+          onClose={() => setSharingVerse(null)}
+          data={{
+            arabic: sharingVerse?.text_uthmani || "",
+            translation: sharingVerse?.translation_en || "",
+            info: `${surah.transliteration} • ${sharingVerse?.surah}:${sharingVerse?.ayah}`
+          }}
         />
 
         {/* Reflection Modal */}
