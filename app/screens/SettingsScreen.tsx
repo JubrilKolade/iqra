@@ -11,6 +11,7 @@ import { reminderStore, ReminderSettings } from "@/store/reminderStore";
 import { NotificationService } from "@/services/NotificationService";
 import { downloadStore } from "@/store/downloadStore";
 import { DownloadManager } from "@/services/DownloadManager";
+import SupportScreen from "@/screens/SupportScreen";
 
 const RECITERS = [
   { id: 1, name: "Mishary Al-Afasy",   arabic: "مشاري العفاسي",    flag: "🇰🇼" },
@@ -51,6 +52,7 @@ export default function SettingsScreen() {
   const [fontFamily, setFontFamily] = useState("arabicBold");
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [showSupport, setShowSupport] = useState(false);
 
   useEffect(() => {
     // Load existing app settings
@@ -120,13 +122,17 @@ export default function SettingsScreen() {
   return (
     <View className="flex-1 bg-bg">
       <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
-      <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
-        <View className="px-6 pt-4 pb-3.5">
-          <Text className="text-[26px] font-extrabold text-text-primary tracking-tight">Settings</Text>
-        </View>
-        <View className="h-px bg-green-dim mx-6" />
+      
+      {showSupport ? (
+        <SupportScreen onBack={() => setShowSupport(false)} />
+      ) : (
+        <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
+          <View className="px-6 pt-4 pb-3.5">
+            <Text className="text-[26px] font-extrabold text-text-primary tracking-tight">Settings</Text>
+          </View>
+          <View className="h-px bg-green-dim mx-6" />
 
-        <ScrollView contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
 
           {/* Reciter */}
           <Animated.View entering={FadeInDown.delay(50).duration(400)} className="mb-6">
@@ -299,6 +305,19 @@ export default function SettingsScreen() {
             </View>
           </Animated.View>
 
+          {/* Support */}
+          <Animated.View entering={FadeInDown.delay(150).duration(400)} className="mb-6">
+            <SectionHeader title="SUPPORT" />
+            <View className="bg-bg-card border border-green-dim rounded-card overflow-hidden">
+              <SettingRow
+                label="Technical Support"
+                sub="FAQs and contact information"
+                onPress={() => { setShowSupport(true); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); }}
+                border={false}
+              />
+            </View>
+          </Animated.View>
+
           {/* About */}
           <Animated.View entering={FadeInDown.delay(200).duration(400)} className="mb-6">
             <SectionHeader title="ABOUT" />
@@ -317,6 +336,7 @@ export default function SettingsScreen() {
           <View className="h-10" />
         </ScrollView>
       </SafeAreaView>
+      )}
     </View>
   );
 }
