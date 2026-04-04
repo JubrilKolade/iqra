@@ -1,6 +1,3 @@
-/**
- * app/(tabs)/browse.tsx
- */
 import React, { useState } from "react";
 import BrowseScreen from "@/screens/BrowseScreen";
 import SurahViewScreen from "@/screens/SurahViewScreen";
