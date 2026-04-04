@@ -7,7 +7,7 @@ import Animated, { FadeInDown, Layout } from "react-native-reanimated";
 import { SURAH_LIST, SurahInfo } from "@/utils/quranData";
 import { C, FONTS } from "@/utils/theme";
 import { searchVerses } from "@/services/api";
-import { downloadStore, DownloadedSurah } from "@/store/downloadStore";
+import { downloadStore } from "@/store/downloadStore";
 import { useFocusEffect } from "expo-router";
 
 interface SurahItemProps {

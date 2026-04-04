@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import * as MailComposer from "expo-mail-composer";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { C, FONTS } from "@/utils/theme";
+import { C } from "@/utils/theme";
 
 const FAQS = [
   {
