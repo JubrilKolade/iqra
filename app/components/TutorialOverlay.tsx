@@ -1,11 +1,7 @@
-/**
- * TutorialOverlay.tsx
- */
 import React from "react";
 import { View, Text, TouchableOpacity, ScrollView, Modal } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeIn, SlideInUp } from "react-native-reanimated";
-import { C, FONTS } from "@/utils/theme";
+import Animated, { SlideInUp } from "react-native-reanimated";
 
 interface StepProps {
   number: number;

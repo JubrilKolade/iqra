@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { View, Text, TouchableOpacity, Modal, Dimensions, ActivityIndicator, Platform } from "react-native";
+import { View, Text, TouchableOpacity, Modal, Dimensions, ActivityIndicator} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import * as Sharing from "expo-sharing";
