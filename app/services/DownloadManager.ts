@@ -1,5 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
-import { downloadStore, DownloadedSurah } from '../store/downloadStore';
+import { downloadStore } from '../store/downloadStore';
 
 const BASE_DOWNLOAD_DIR = `${FileSystem.documentDirectory}surahs/`;
 
