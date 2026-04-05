@@ -10,7 +10,8 @@ import Animated, {
   Easing, interpolate, FadeIn, useAnimatedProps,
 } from "react-native-reanimated";
 import { RecordingState } from "@/hooks/useAudioRecorder";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 const { width } = Dimensions.get("window");
 const BAR_COUNT = 40;
@@ -20,6 +21,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 // ── Premium Multi-layered Wave Visualizer ──────────────────────────────────────
 function SineWaveVisualizer({ active, metering }: { active: boolean; metering: number }) {
+  const { colors } = useAppTheme();
   const phase = useSharedValue(0);
   const amplitude = useSharedValue(0);
 
@@ -69,7 +71,7 @@ function SineWaveVisualizer({ active, metering }: { active: boolean; metering: n
         <AnimatedPath
           animatedProps={path3}
           fill="none"
-          stroke={C.gold}
+          stroke={colors.gold}
           strokeWidth="1.5"
           strokeOpacity="0.15"
         />
@@ -77,7 +79,7 @@ function SineWaveVisualizer({ active, metering }: { active: boolean; metering: n
         <AnimatedPath
           animatedProps={path2}
           fill="none"
-          stroke={C.goldBright}
+          stroke={colors.goldBright}
           strokeWidth="2"
           strokeOpacity="0.3"
         />
@@ -85,7 +87,7 @@ function SineWaveVisualizer({ active, metering }: { active: boolean; metering: n
         <AnimatedPath
           animatedProps={path1}
           fill="none"
-          stroke={C.gold}
+          stroke={colors.gold}
           strokeWidth="3"
           strokeOpacity="0.8"
         />
@@ -96,6 +98,7 @@ function SineWaveVisualizer({ active, metering }: { active: boolean; metering: n
 
 // ── Waveform bar ──────────────────────────────────────────────────────────────
 function WaveBar({ index, active, processing }: { index: number; active: boolean; processing: boolean }) {
+  const { colors } = useAppTheme();
   const h = useSharedValue(3);
   const opacity = useSharedValue(0.15);
   const peakH = 12 + Math.abs(Math.sin(index * 0.6) * 32) + Math.abs(Math.cos(index * 0.4) * 18);
@@ -119,7 +122,7 @@ function WaveBar({ index, active, processing }: { index: number; active: boolean
 
   return (
     <Animated.View
-      style={[style, { width: barW, backgroundColor: C.gold }]}
+      style={[style, { width: barW, backgroundColor: colors.gold }]}
       className="rounded-sm self-end"
     />
   );
@@ -127,6 +130,7 @@ function WaveBar({ index, active, processing }: { index: number; active: boolean
 
 // ── Single ripple ring ────────────────────────────────────────────────────────
 function RippleRing({ delay, active }: { delay: number; active: boolean }) {
+  const { colors } = useAppTheme();
   const progress = useSharedValue(0);
   useEffect(() => {
     if (active) {
@@ -150,23 +154,25 @@ function RippleRing({ delay, active }: { delay: number; active: boolean }) {
       pointerEvents="none"
       // NativeWind arbitrary: w-[140px] h-[140px]
     >
-      <View style={{ width: ORB_SIZE, height: ORB_SIZE, borderRadius: ORB_SIZE / 2, borderWidth: 1, borderColor: C.gold }} />
+      <View style={{ width: ORB_SIZE, height: ORB_SIZE, borderRadius: ORB_SIZE / 2, borderWidth: 1, borderColor: colors.gold }} />
     </Animated.View>
   );
 }
 
 // ── Processing spinner ─────────────────────────────────────────────────────────
 function ProcessingSpinner() {
+  const { colors } = useAppTheme();
   const rotate = useSharedValue(0);
   useEffect(() => {
     rotate.value = withRepeat(withTiming(360, { duration: 1600, easing: Easing.linear }), -1, false);
   }, []);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotate.value}deg` }] }));
-  return <Animated.View style={style}><Text className="text-[32px]" style={{ color: C.gold }}>◌</Text></Animated.View>;
+  return <Animated.View style={style}><Text className="text-[32px]" style={{ color: colors.gold }}>◌</Text></Animated.View>;
 }
 
 // ── Core orb ──────────────────────────────────────────────────────────────────
 function ListeningOrb({ state }: { state: RecordingState }) {
+  const { colors } = useAppTheme();
   const active = state === "recording";
   const processing = state === "processing";
   const orbScale = useSharedValue(1);
@@ -197,16 +203,16 @@ function ListeningOrb({ state }: { state: RecordingState }) {
       <RippleRing delay={800}  active={active} />
       <RippleRing delay={1600} active={active} />
       <Animated.View
-        style={[orbStyle, { width: ORB_SIZE, height: ORB_SIZE, borderRadius: ORB_SIZE / 2, shadowColor: C.gold, shadowOffset: { width: 0, height: 0 }, elevation: 20 }]}
+        style={[orbStyle, { width: ORB_SIZE, height: ORB_SIZE, borderRadius: ORB_SIZE / 2, shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, elevation: 20 }]}
       >
         <LinearGradient
-          colors={active ? [C.goldBright, C.gold, "#8A5E1A"] : processing ? ["#1A2E1A", "#132013", "#0A140A"] : ["#1A2E1A", "#0F1E0F"]}
-          style={{ flex: 1, borderRadius: ORB_SIZE / 2, alignItems: "center", justifyContent: "center", borderWidth: active ? 0 : 1, borderColor: C.greenDim }}
+          colors={active ? [colors.goldBright, colors.gold, "#8A5E1A"] : processing ? ["#1A2E1A", "#132013", "#0A140A"] : ["#1A2E1A", "#0F1E0F"]}
+          style={{ flex: 1, borderRadius: ORB_SIZE / 2, alignItems: "center", justifyContent: "center", borderWidth: active ? 0 : 1, borderColor: colors.greenDim }}
         >
           {active ? (
-            <Text className="text-[38px]" style={{ fontFamily: FONTS.arabicBold, color: C.bg }}>◉</Text>
+            <Text className="text-[38px]" style={{ fontFamily: FONTS.arabicBold, color: colors.bg }}>◉</Text>
           ) : processing ? <ProcessingSpinner /> : (
-            <Text className="text-[32px]" style={{ fontFamily: FONTS.arabic, color: C.gold }}>◎</Text>
+            <Text className="text-[32px]" style={{ fontFamily: FONTS.arabic, color: colors.gold }}>◎</Text>
           )}
         </LinearGradient>
       </Animated.View>
@@ -264,13 +270,14 @@ interface Props {
 }
 
 export default function ListeningScreen({ state, progress, metering, onCancel }: Props) {
+  const { colors, isDarkMode } = useAppTheme();
   const isRecording = state === "recording";
   const isProcessing = state === "processing";
   const phase = PHASES[state];
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", "#050C05"]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
 
         {/* Top bar */}
@@ -332,7 +339,7 @@ export default function ListeningScreen({ state, progress, metering, onCancel }:
         {/* Arabic inscription */}
         <View className="items-center py-4">
           <Text className="text-[28px] opacity-50"
-            style={{ fontFamily: FONTS.arabic, color: C.goldDim }}>
+            style={{ fontFamily: FONTS.arabic, color: colors.goldDim }}>
             {isRecording ? "يَسْمَعُ" : isProcessing ? "يَبْحَثُ" : "بِسْمِ ٱللَّهِ"}
           </Text>
         </View>
