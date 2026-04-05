@@ -1,3 +1,33 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #FDFCF8;
+    --bg-card: #F4F2E8;
+    --gold: #A68A34;
+    --gold-bright: #C9A84C;
+    --gold-dim: #7A6424;
+    --gold-ghost: rgba(166, 138, 52, 0.15);
+    --green-dim: #E6E9E6;
+    --text-primary: #1A241A;
+    --text-secondary: #4A5F4A;
+    --text-muted: #7A8C7A;
+    --danger: #D32F2F;
+  }
+
+  .dark {
+    --bg: #050C05;
+    --bg-card: #0A180A;
+    --gold: #C6A55C;
+    --gold-bright: #EAD196;
+    --gold-dim: #8A6D3B;
+    --gold-ghost: rgba(198, 165, 92, 0.15);
+    --green-dim: #1A2E1A;
+    --text-primary: #F5F5F5;
+    --text-secondary: #A8B8A8;
+    --text-muted: #607060;
+    --danger: #FF4D4D;
+  }
+}
