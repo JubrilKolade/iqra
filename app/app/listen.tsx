@@ -5,9 +5,11 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import ListeningScreen from "@/screens/ListeningScreen";
 import ResultScreen from "@/screens/ResultScreen";
-import { C } from "@/utils/theme";
+import { C, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 export default function ListenRoute() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { state, result, error, startListening, cancel, reset, progress, metering } = useAudioRecorder();
 
@@ -34,7 +36,7 @@ export default function ListenRoute() {
           )}
           <TouchableOpacity onPress={handleReset}
             className="px-10 py-3.5 rounded-full bg-gold" activeOpacity={0.85}>
-            <Text className="text-xs font-bold tracking-[3px]" style={{ color: C.bg }}>TRY AGAIN</Text>
+            <Text className="text-xs font-bold tracking-[3px]" style={{ color: colors.bg }}>TRY AGAIN</Text>
           </TouchableOpacity>
         </Animated.View>
       )}
