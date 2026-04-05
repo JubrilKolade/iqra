@@ -13,12 +13,14 @@ import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { API_BASE_URL, fetchDailyAyah } from "@/services/api";
 import { TutorialOverlay } from "@/components/TutorialOverlay";
 import { memorizationStore } from "@/store/memorizationStore";
-import { C, FONTS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
+import { C, FONTS, DARK_COLORS, LIGHT_COLORS } from "@/utils/theme";
 import { ShareModal } from "@/components/ShareModal";
 
 const { height } = Dimensions.get("window");
 
 function ConnectionStatus() {
+  const { isDarkMode } = useAppTheme();
   const [status, setStatus] = React.useState<"checking" | "online" | "offline">("checking");
 
   React.useEffect(() => {
@@ -31,7 +33,7 @@ function ConnectionStatus() {
 
   return (
     <Animated.View entering={FadeIn} className="absolute top-1 left-0 right-0 items-center">
-      <View className={`px-2 py-0.5 rounded-full ${status === "checking" ? "bg-bg-card" : "bg-danger/20"}`}>
+      <View className={`px-2 py-0.5 rounded-full ${status === "checking" ? (isDarkMode ? "bg-bg-card" : "bg-green-dim") : "bg-danger/20"}`}>
         <Text className={`text-[8px] font-bold tracking-[1px] ${status === "checking" ? "text-text-muted" : "text-danger"}`}>
           {status === "checking" ? "CONNECTING..." : "BACKEND OFFLINE"}
         </Text>
@@ -41,6 +43,7 @@ function ConnectionStatus() {
 }
 
 function HaloRing({ delay }: { delay: number }) {
+  const { colors } = useAppTheme();
   const scale = useSharedValue(0.6);
   useEffect(() => {
     scale.value = withDelay(delay, withRepeat(
@@ -53,14 +56,15 @@ function HaloRing({ delay }: { delay: number }) {
   }));
   return (
     <Animated.View
-      style={style}
-      className="absolute w-[180px] h-[180px] rounded-full border border-gold"
+      style={[style, { borderColor: colors.gold }]}
+      className="absolute w-[180px] h-[180px] rounded-full border"
       pointerEvents="none"
     />
   );
 }
 
 function MicButton({ onPress }: { onPress: () => void }) {
+  const { colors, isDarkMode } = useAppTheme();
   const scale = useSharedValue(1);
   const glowOpacity = useSharedValue(0.3);
   const glowRadius = useSharedValue(28);
@@ -80,11 +84,11 @@ function MicButton({ onPress }: { onPress: () => void }) {
   };
   return (
     <TouchableOpacity onPress={handlePress} activeOpacity={1}>
-      <Animated.View style={[outerStyle, { shadowColor: C.gold, shadowOffset: { width: 0, height: 0 }, elevation: 16 }]}
+      <Animated.View style={[outerStyle, { shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, elevation: 16 }]}
         className="w-[120px] h-[120px] rounded-full">
-        <LinearGradient colors={["#1A2E1A", "#0F1E0F"]} className="flex-1 rounded-full items-center justify-center border border-green-dim">
+        <LinearGradient colors={isDarkMode ? ["#1A2E1A", "#0F1E0F"] : ["#E8EDE8", "#DDE2DD"]} className="flex-1 rounded-full items-center justify-center border border-green-dim">
           <View className="w-[84px] h-[84px] rounded-full border border-gold-dim/50 items-center justify-center">
-            <LinearGradient colors={[C.goldBright, C.gold, C.goldDim]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+            <LinearGradient colors={[colors.goldBright, colors.gold, colors.goldDim]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
               className="w-[76px] h-[76px] rounded-full items-center justify-center">
               <Text className="text-[34px]">🎙</Text>
             </LinearGradient>
@@ -96,6 +100,7 @@ function MicButton({ onPress }: { onPress: () => void }) {
 }
 
 function DailyAyahCard() {
+  const { colors, isDarkMode } = useAppTheme();
   const [ayah, setAyah] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
   const [sharing, setSharing] = React.useState(false);
@@ -126,7 +131,7 @@ function DailyAyahCard() {
   if (loading) {
     return (
       <View className="bg-bg-card border border-gold-dim/20 rounded-card p-6 mb-6 h-40 items-center justify-center">
-        <ActivityIndicator color={C.gold} />
+        <ActivityIndicator color={colors.gold} />
       </View>
     );
   }
@@ -141,10 +146,10 @@ function DailyAyahCard() {
         <View className="px-2.5 py-1 rounded-full bg-gold/10 border border-gold/20">
           <Text className="text-[10px] text-gold font-bold tracking-[2px]" style={{ fontFamily: FONTS.mono }}>DAILY AYAH</Text>
         </View>
-        <Text className="text-[20px] opacity-40" style={{ fontFamily: FONTS.arabic, color: C.gold }}>۝</Text>
+        <Text className="text-[20px] opacity-40" style={{ fontFamily: FONTS.arabic, color: colors.gold }}>۝</Text>
       </View>
       <Text className="text-right mb-4" 
-        style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: C.textPrimary, lineHeight: 44, writingDirection: "rtl" }}>
+        style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: colors.textPrimary, lineHeight: 44, writingDirection: "rtl" } as any}>
         {ayah.text_uthmani}
       </Text>
       <Text className="text-sm text-text-secondary italic mb-2" style={{ fontFamily: FONTS.serif }}>
@@ -182,6 +187,7 @@ function DailyAyahCard() {
 }
 
 export default function HomeScreen() {
+  const { colors, isDarkMode } = useAppTheme();
   const router = useRouter();
   const [showTutorial, setShowTutorial] = React.useState(false);
 
@@ -191,9 +197,9 @@ export default function HomeScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} locations={[0, 0.5, 1]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} locations={[0, 0.5, 1]} className="absolute inset-0" />
       <ConnectionStatus />
-      <View className="absolute self-center w-80 h-80 rounded-full bg-[#0E2010] opacity-40"
+      <View className={`absolute self-center w-80 h-80 rounded-full ${isDarkMode ? "bg-[#0E2010]" : "bg-[#E0E5E0]"} opacity-40`}
         style={{ top: height * 0.35 }} pointerEvents="none" />
       <SafeAreaView className="flex-1" edges={["top"]}>
         <View className="px-6 py-4 mb-2">
