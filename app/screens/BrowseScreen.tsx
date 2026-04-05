@@ -5,7 +5,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown, Layout } from "react-native-reanimated";
 import { SURAH_LIST, SurahInfo } from "@/utils/quranData";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import { searchVerses } from "@/services/api";
 import { downloadStore } from "@/store/downloadStore";
 import { useFocusEffect } from "expo-router";
@@ -17,6 +18,7 @@ interface SurahItemProps {
 }
 
 function SurahItem({ surah, onPress, isDownloaded }: SurahItemProps) {
+  const { isDarkMode, colors } = useAppTheme();
   return (
     <TouchableOpacity 
       onPress={() => onPress(surah)}
@@ -24,7 +26,7 @@ function SurahItem({ surah, onPress, isDownloaded }: SurahItemProps) {
       className="mb-3"
     >
       <LinearGradient 
-        colors={["#0F1E0F", "#0A140A"]}
+        colors={isDarkMode ? ["#0F1E0F", "#0A140A"] : ["#F4F6F4", "#E8ECE8"]}
         className="flex-row items-center p-4 rounded-card border border-green-dim"
       >
         <View className="w-10 h-10 rounded-full bg-bg-elevated border border-gold-dim/30 items-center justify-center mr-4">
@@ -42,7 +44,7 @@ function SurahItem({ surah, onPress, isDownloaded }: SurahItemProps) {
           <Text className="text-xs text-text-muted mt-0.5">{surah.translation} • {surah.total_verses} Verses</Text>
         </View>
         <View className="items-end">
-          <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 20, color: C.gold }}>{surah.name}</Text>
+          <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 20, color: colors.gold }}>{surah.name}</Text>
           <Text className="text-[9px] text-text-ghost uppercase tracking-widest mt-1">{surah.type}</Text>
         </View>
       </LinearGradient>
@@ -74,6 +76,7 @@ function VerseResultItem({ verse, onPress }: { verse: any; onPress: (verse: any)
 }
 
 export default function BrowseScreen({ onSelectSurah }: { onSelectSurah: (surah: SurahInfo) => void }) {
+  const { isDarkMode, colors } = useAppTheme();
   const [search, setSearch] = useState("");
   const [deepSearchResults, setDeepSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -128,7 +131,8 @@ export default function BrowseScreen({ onSelectSurah }: { onSelectSurah: (surah:
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
+      
       <SafeAreaView className="flex-1" edges={["top"]}>
         <View className="px-6 pt-4 pb-2">
           <Text className="text-[26px] font-extrabold text-text-primary tracking-tight mb-4">Quran Library</Text>
