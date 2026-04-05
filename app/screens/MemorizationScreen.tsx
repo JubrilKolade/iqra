@@ -5,7 +5,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown, Layout } from "react-native-reanimated";
 import { useFocusEffect } from "expo-router";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import { memorizationStore, MemorizedVerse, Reflection, QuizAttempt } from "@/store/memorizationStore";
 import { SURAH_LIST } from "@/utils/quranData";
 import { ActivityChart } from "@/components/ActivityChart";
@@ -22,6 +23,7 @@ function StatCard({ label, value, icon, color }: { label: string; value: string 
 }
 
 export default function MemorizationScreen() {
+  const { colors, isDarkMode } = useAppTheme();
   const [activeTab, setActiveTab] = useState<"progress" | "reflections" | "quizzes">("progress");
   const [memorized, setMemorized] = useState<MemorizedVerse[]>([]);
   const [reflections, setReflections] = useState<Reflection[]>([]);
@@ -81,7 +83,7 @@ export default function MemorizationScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       <SafeAreaView className="flex-1" edges={["top"]}>
         <View className="px-6 pt-4 pb-2">
           <Text className="text-[28px] font-extrabold text-text-primary tracking-tight">Hifz & Tadabbur</Text>
@@ -93,25 +95,25 @@ export default function MemorizationScreen() {
             label="Memorized" 
             value={memorized.length} 
             icon="📖" 
-            color={C.gold} 
+            color={colors.gold} 
           />
           <StatCard 
             label="Streak" 
             value={`${streak} days`} 
             icon="🔥" 
-            color="#FF5A5F" 
+            color={isDarkMode ? "#FF9500" : "#E67E22"} 
           />
           <StatCard 
             label="Reflections" 
             value={reflections.length} 
             icon="✍️" 
-            color={C.greenMid} 
+            color={isDarkMode ? "#34C759" : "#2E7D32"} 
           />
           <StatCard 
             label="Quizzes" 
             value={quizzes.length} 
             icon="🎯" 
-            color="#4A90E2" 
+            color={isDarkMode ? "#5AC8FA" : "#0277BD"} 
           />
         </View>
 
@@ -164,7 +166,7 @@ export default function MemorizationScreen() {
 
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={C.gold} />
+            <ActivityIndicator color={colors.gold} />
           </View>
         ) : activeTab === "progress" ? (
           <FlatList
@@ -180,7 +182,7 @@ export default function MemorizationScreen() {
                       <View key={p.id} className="bg-bg-card border border-green-dim rounded-2xl p-4 mr-3 w-40">
                         <View className="flex-row justify-between items-center mb-2">
                           <Text className="text-text-primary font-bold text-xs" numberOfLines={1}>{p.name}</Text>
-                          <Text style={{ fontFamily: FONTS.arabic, color: C.gold, fontSize: 14 }}>{p.arabic}</Text>
+                          <Text style={{ fontFamily: FONTS.arabic, color: colors.gold, fontSize: 14 }}>{p.arabic}</Text>
                         </View>
                         <View className="flex-row justify-between items-end mb-1">
                           <Text className="text-[10px] text-text-muted">{p.count} / {p.total}</Text>
@@ -226,7 +228,7 @@ export default function MemorizationScreen() {
                       <Text className="text-[10px] text-text-muted">Ayah {item.ayah} • {new Date(item.dateAdded).toLocaleDateString()}</Text>
                     </View>
                   </View>
-                  <Text style={{ fontFamily: FONTS.arabic, color: C.gold, fontSize: 18 }}>{surah?.name}</Text>
+                  <Text style={{ fontFamily: FONTS.arabic, color: colors.gold, fontSize: 18 }}>{surah?.name}</Text>
                 </Animated.View>
               );
             }}
