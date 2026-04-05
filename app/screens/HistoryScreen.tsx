@@ -7,10 +7,12 @@ import Animated, { FadeInDown, Layout } from "react-native-reanimated";
 import { useHistory, HistoryEntry } from "@/store/historyStore";
 import { SurahBadge } from "@/components/SurahBadge";
 import { EmptyState } from "@/components/EmptyState";
-import { C } from "@/utils/theme";
+import { C, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import ResultScreen from "./ResultScreen";
 
 export default function HistoryScreen() {
+  const { colors, isDarkMode } = useAppTheme();
   const { entries, toggle, clear } = useHistory();
   const [viewing, setViewing] = useState<HistoryEntry | null>(null);
 
@@ -43,7 +45,7 @@ export default function HistoryScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
         <View className="flex-row justify-between items-center px-6 pt-4 pb-3.5">
           <View>
