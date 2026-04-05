@@ -11,7 +11,8 @@ import Animated, {
   withSpring, 
   interpolateColor 
 } from "react-native-reanimated";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 const { width } = Dimensions.get("window");
 
@@ -20,29 +21,26 @@ const ONBOARDING_DATA = [
     title: "Welcome to Iqrā",
     subtitle: "Your digital companion for Quranic recitation, memorization, and deep reflection.",
     icon: "🕌",
-    color: C.gold,
   },
   {
     title: "Identify Recitation",
     subtitle: "Recite any Ayah and Iqrā will instantly identify it using advanced audio fingerprinting.",
     icon: "🎙️",
-    color: C.gold,
   },
   {
     title: "Master your Hifz",
     subtitle: "Track your progress with interactive quizzes, verse looping, and daily streaks.",
     icon: "🎯",
-    color: C.greenMid,
   },
   {
     title: "Deepen Reflection",
     subtitle: "Save personal Tadabbur notes and reflections for every verse you study.",
     icon: "✍️",
-    color: C.greenBright,
   }
 ];
 
 export default function OnboardingScreen({ onFinish }: { onBack?: () => void; onFinish: () => void }) {
+  const { colors, isDarkMode } = useAppTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
@@ -59,7 +57,7 @@ export default function OnboardingScreen({ onFinish }: { onBack?: () => void; on
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       
       <SafeAreaView className="flex-1 justify-between py-12 px-8">
         {/* Progress Dots */}
@@ -99,19 +97,18 @@ export default function OnboardingScreen({ onFinish }: { onBack?: () => void; on
             activeOpacity={0.8}
             className="w-full h-16 bg-gold rounded-2xl items-center justify-center shadow-lg"
           >
-            <Text className="text-bg font-bold text-lg tracking-widest uppercase">
+            <Text className="text-bg text-xl font-bold tracking-widest uppercase">
               {currentIndex === ONBOARDING_DATA.length - 1 ? "Get Started" : "Continue"}
             </Text>
           </TouchableOpacity>
           
-          {currentIndex < ONBOARDING_DATA.length - 1 && (
-            <TouchableOpacity 
-              onPress={onFinish}
-              className="mt-6"
-            >
-              <Text className="text-text-ghost font-medium tracking-widest uppercase text-xs">Skip Tour</Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity 
+            onPress={onFinish}
+            className="mt-6 py-2 px-6"
+            activeOpacity={0.7}
+          >
+            <Text className="text-text-muted text-sm font-medium tracking-widest uppercase">Skip</Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     </View>
