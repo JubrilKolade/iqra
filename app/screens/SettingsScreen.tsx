@@ -6,7 +6,8 @@ import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { C, FONTS } from "@/utils/theme";
+import { useColorScheme } from "nativewind";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
 import { reminderStore, ReminderSettings } from "@/store/reminderStore";
 import { NotificationService } from "@/services/NotificationService";
 import { downloadStore } from "@/store/downloadStore";
@@ -54,6 +55,9 @@ export default function SettingsScreen() {
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
 
+  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const isDarkMode = colorScheme === "dark";
+
   useEffect(() => {
     // Load existing app settings
     AsyncStorage.getItem(SETTINGS_KEY).then((raw) => {
@@ -65,6 +69,13 @@ export default function SettingsScreen() {
         if (typeof s.haptics === "boolean") setHapticsOn(s.haptics);
         if (s.fontSize) setFontSize(s.fontSize);
         if (s.fontFamily) setFontFamily(s.fontFamily);
+        
+        // Handle theme persistence
+        if (s.theme && s.theme !== colorScheme) {
+          if (s.theme === "dark" || s.theme === "light") {
+            // NativeWind's setColorScheme can be used here if needed
+          }
+        }
       } catch {}
     });
 
@@ -88,6 +99,13 @@ export default function SettingsScreen() {
     if (reminders) {
       saveReminders({ ...reminders, enabled });
     }
+  };
+
+  const handleThemeToggle = () => {
+    Haptics.selectionAsync();
+    toggleColorScheme();
+    const newTheme = colorScheme === "dark" ? "light" : "dark";
+    save("theme", newTheme);
   };
 
   const clearDownloads = async () => {
@@ -119,9 +137,11 @@ export default function SettingsScreen() {
     } catch {}
   };
 
+  const currentColors = isDarkMode ? DARK_COLORS : LIGHT_COLORS;
+
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[currentColors.bg, isDarkMode ? "#071007" : "#F0F0E0", currentColors.bg]} className="absolute inset-0" />
       
       {showSupport ? (
         <SupportScreen onBack={() => setShowSupport(false)} />
@@ -134,8 +154,28 @@ export default function SettingsScreen() {
 
           <ScrollView contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
 
-          {/* Reciter */}
+          {/* Appearance */}
           <Animated.View entering={FadeInDown.delay(50).duration(400)} className="mb-6">
+            <SectionHeader title="APPEARANCE" />
+            <View className="bg-bg-card border border-green-dim rounded-card overflow-hidden">
+              <SettingRow 
+                label="Dark Mode" 
+                sub="Switch between light and dark manuscript themes."
+                right={
+                  <Switch 
+                    value={isDarkMode} 
+                    onValueChange={handleThemeToggle}
+                    trackColor={{ false: "#D1D1D1", true: currentColors.gold }}
+                    thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
+                  />
+                }
+                border={false}
+              />
+            </View>
+          </Animated.View>
+
+          {/* Reciter */}
+          <Animated.View entering={FadeInDown.delay(100).duration(400)} className="mb-6">
             <SectionHeader title="RECITER" />
             <View className="bg-bg-card border border-green-dim rounded-card overflow-hidden">
               <Text className="text-xs text-text-muted leading-[18px] p-3.5 pb-2 italic border-b border-green-dim"
@@ -182,7 +222,7 @@ export default function SettingsScreen() {
                   <Switch 
                     value={reminders?.enabled ?? false} 
                     onValueChange={toggleReminders}
-                    trackColor={{ false: "#1a1a1a", true: C.gold }}
+                    trackColor={{ false: "#1a1a1a", true: currentColors.gold }}
                     thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
                   />
                 }
@@ -201,7 +241,7 @@ export default function SettingsScreen() {
                       is24Hour={false}
                       display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                       onChange={onTimeChange}
-                      textColor={C.gold}
+                      textColor={currentColors.gold}
                     />
                   )}
                 </>
@@ -236,7 +276,7 @@ export default function SettingsScreen() {
                   </TouchableOpacity>
                 </View>
                 <View className="mt-4 p-4 bg-bg rounded-xl border border-dashed border-green-dim items-center">
-                  <Text style={{ fontFamily: FONTS[fontFamily as keyof typeof FONTS], fontSize: fontSize, color: C.textPrimary }}>
+                  <Text style={{ fontFamily: FONTS[fontFamily as keyof typeof FONTS], fontSize: fontSize, color: currentColors.textPrimary }}>
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                   </Text>
                 </View>
@@ -274,7 +314,7 @@ export default function SettingsScreen() {
                   <Switch 
                     value={autoPlay} 
                     onValueChange={(v) => { setAutoPlay(v); save("autoPlay", v); Haptics.selectionAsync(); }} 
-                    trackColor={{ false: "#1a1a1a", true: C.gold }}
+                    trackColor={{ false: "#1a1a1a", true: currentColors.gold }}
                     thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
                   />
                 }
@@ -286,7 +326,7 @@ export default function SettingsScreen() {
                   <Switch 
                     value={hapticsOn} 
                     onValueChange={(v) => { setHapticsOn(v); save("haptics", v); if (v) Haptics.selectionAsync(); }} 
-                    trackColor={{ false: "#1a1a1a", true: C.gold }}
+                    trackColor={{ false: "#1a1a1a", true: currentColors.gold }}
                     thumbColor={Platform.OS === "ios" ? undefined : "#fff"}
                   />
                 }
