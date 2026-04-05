@@ -5,7 +5,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import * as MailComposer from "expo-mail-composer";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { C } from "@/utils/theme";
+import { C, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 const FAQS = [
   {
@@ -49,6 +50,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 }
 
 export default function SupportScreen({ onBack }: { onBack: () => void }) {
+  const { colors, isDarkMode } = useAppTheme();
   const handleContactSupport = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const isAvailable = await MailComposer.isAvailableAsync();
@@ -66,7 +68,7 @@ export default function SupportScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       
       <SafeAreaView className="flex-1">
         {/* Header */}
