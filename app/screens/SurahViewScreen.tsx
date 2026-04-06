@@ -8,7 +8,8 @@ import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "@/services/api";
 import { SurahInfo } from "@/utils/quranData";
-import { C, FONTS } from "@/utils/theme";
+import { FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import { memorizationStore } from "@/store/memorizationStore";
 import { DownloadManager } from "@/services/DownloadManager";
 import { downloadStore } from "@/store/downloadStore";
@@ -27,8 +28,9 @@ interface VerseItemProps {
 }
 
 function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, isOffline, reciterId }: VerseItemProps) {
+  const { colors } = useAppTheme();
   const [audioUrl, setAudioUrl] = useState(`https://everyayah.com/data/Alafasy_128kbps/${String(verse.surah).padStart(3, "0")}${String(verse.ayah).padStart(3, "0")}.mp3`);
-  
+
   const player = useAudioPlayer(audioUrl);
   const status = useAudioPlayerStatus(player);
   const [isMemorized, setIsMemorized] = useState(false);
@@ -84,7 +86,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
   };
 
   return (
-    <Animated.View 
+    <Animated.View
       entering={FadeInDown.delay(index % 10 * 50).duration(400)}
       className="mb-4 bg-bg-card border border-green-dim rounded-card p-5"
     >
@@ -93,16 +95,16 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
           <View className="w-8 h-8 rounded-full bg-bg-elevated border border-gold-dim/20 items-center justify-center">
             <Text className="text-xs font-bold text-gold">{verse.ayah}</Text>
           </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={togglePlayback}
             className={`w-10 h-10 rounded-full border items-center justify-center ${status.playing ? "bg-gold border-gold" : "bg-gold/10 border-gold/20"}`}
             activeOpacity={0.7}
           >
             <Text className={`text-xs ${status.playing ? "text-bg" : "text-gold"}`}>{status.playing ? "Ⅱ" : "▶"}</Text>
           </TouchableOpacity>
-          
+
           {/* Memorization Controls */}
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => setIsRepeat(!isRepeat)}
             className={`w-8 h-8 rounded-full border items-center justify-center ${isRepeat ? "bg-green-mid border-green-mid" : "bg-bg-elevated border-green-dim"}`}
           >
@@ -110,16 +112,16 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           activeOpacity={isMemorizeMode ? 0.7 : 1}
           onPress={() => isMemorizeMode && setShowArabic(!showArabic)}
           className="flex-1 ml-4"
         >
           {showArabic ? (
-            <Animated.Text 
+            <Animated.Text
               entering={FadeIn}
-              className="text-right" 
-              style={{ fontFamily: FONTS[fontFamily as keyof typeof FONTS] || FONTS.arabicBold, fontSize: fontSize, color: C.textPrimary, lineHeight: fontSize * 1.8, writingDirection: "rtl" }}
+              className="text-right"
+              style={{ fontFamily: FONTS[fontFamily as keyof typeof FONTS] || FONTS.arabicBold, fontSize: fontSize, color: colors.textPrimary, lineHeight: fontSize * 1.8, writingDirection: "rtl" } as any}
             >
               {verse.text_uthmani}
             </Animated.Text>
@@ -132,7 +134,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
       </View>
 
       <View className="h-px bg-green-dim/30 my-3" />
-      
+
       <Text className="text-base text-text-primary italic leading-6 mb-2" style={{ fontFamily: FONTS.serif }}>
         {verse.text_transliteration}
       </Text>
@@ -142,14 +144,14 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
 
       {/* Action Buttons */}
       <View className="flex-row items-center justify-end mt-4 gap-3">
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => onShare(verse)}
           className="w-10 h-10 rounded-full bg-gold/10 border border-gold/20 items-center justify-center"
         >
           <Text className="text-xs">📤</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => onQuiz(verse)}
           className="px-4 py-2 rounded-full bg-gold/10 border border-gold/20 flex-row items-center gap-2"
         >
@@ -157,7 +159,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
           <Text className="text-[10px]">🎯</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => onReflect(verse)}
           className="px-4 py-2 rounded-full bg-bg-elevated border border-green-dim flex-row items-center gap-2"
         >
@@ -165,7 +167,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
           <Text className="text-[10px]">✍️</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={toggleMemorized}
           className={`px-4 py-2 rounded-full border flex-row items-center gap-2 ${isMemorized ? "bg-gold/20 border-gold" : "bg-bg-elevated border-green-dim"}`}
         >
@@ -180,6 +182,7 @@ function VerseItem({ verse, index, isMemorizeMode, onReflect, onQuiz, onShare, i
 }
 
 export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; onBack: () => void }) {
+  const { colors, isDarkMode } = useAppTheme();
   const [loading, setLoading] = useState(true);
   const [verses, setVerses] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -188,7 +191,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
   const [reflectionText, setReflectionText] = useState("");
   const [quizzingVerse, setQuizzingVerse] = useState<any>(null);
   const [sharingVerse, setSharingVerse] = useState<any>(null);
-  
+
   const [isOffline, setIsOffline] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -200,7 +203,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
       const settings = await AsyncStorage.getItem("quran_listen_settings_v1");
       const rId = settings ? JSON.parse(settings).reciter_id || 1 : 1;
       setReciterId(rId);
-      
+
       const offline = await downloadStore.isDownloaded(surah.id, rId);
       setIsOffline(offline);
     };
@@ -243,8 +246,8 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
   const saveReflection = async () => {
     if (!reflectionText.trim() || !reflectingVerse) return;
     await memorizationStore.addReflection(
-      reflectingVerse.surah, 
-      reflectingVerse.ayah, 
+      reflectingVerse.surah,
+      reflectingVerse.ayah,
       reflectionText,
       surah.transliteration,
       reflectingVerse.text_uthmani,
@@ -257,11 +260,11 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
         {/* Header */}
         <View className="flex-row items-center px-6 py-4 border-b border-green-dim">
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               onBack();
@@ -276,8 +279,8 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
               {surah.translation} • {surah.total_verses} Ayahs
             </Text>
           </View>
-          
-          <TouchableOpacity 
+
+          <TouchableOpacity
             onPress={() => {
               setIsMemorizeMode(!isMemorizeMode);
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -289,14 +292,14 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={handleDownload}
             disabled={isDownloading}
             className={`w-10 h-10 rounded-full border items-center justify-center mr-3 ${isOffline ? "bg-gold border-gold" : "bg-bg-card border-green-dim"}`}
           >
             {isDownloading ? (
               <View className="items-center justify-center">
-                <ActivityIndicator size="small" color={C.bg} />
+                <ActivityIndicator size="small" color={colors.bg} />
                 <Text className="text-[8px] text-bg absolute font-bold">{Math.round(downloadProgress * 100)}%</Text>
               </View>
             ) : (
@@ -304,18 +307,18 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
             )}
           </TouchableOpacity>
 
-          <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: C.gold }}>{surah.name}</Text>
+          <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 24, color: colors.gold }}>{surah.name}</Text>
         </View>
 
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={C.gold} size="large" />
+            <ActivityIndicator color={colors.gold} size="large" />
             <Text className="text-text-muted mt-4 font-medium">Loading Verses...</Text>
           </View>
         ) : error ? (
           <View className="flex-1 items-center justify-center p-10">
             <Text className="text-danger text-center font-bold mb-4">Error: {error}</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => onBack()}
               className="px-6 py-3 rounded-full bg-bg-card border border-green-dim"
             >
@@ -328,9 +331,9 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
             keyExtractor={(item) => item.ayah.toString()}
             contentContainerStyle={{ padding: 20, paddingBottom: 60 }}
             renderItem={({ item, index }) => (
-              <VerseItem 
-                verse={item} 
-                index={index} 
+              <VerseItem
+                verse={item}
+                index={index}
                 isMemorizeMode={isMemorizeMode}
                 onReflect={setReflectingVerse}
                 onQuiz={setQuizzingVerse}
@@ -371,7 +374,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
           onRequestClose={() => setReflectingVerse(null)}
         >
           <View className="flex-1 justify-end bg-black/60">
-            <KeyboardAvoidingView 
+            <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : "height"}
               className="bg-bg rounded-t-3xl border-t border-green-dim p-6"
             >
@@ -398,7 +401,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
               <TextInput
                 multiline
                 placeholder="Write your reflection, thoughts, or what this verse means to you..."
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor={colors.textMuted}
                 className="bg-bg-elevated border border-green-dim rounded-xl p-4 text-text-primary text-base min-h-[120px] mb-6"
                 textAlignVertical="top"
                 value={reflectionText}
@@ -406,7 +409,7 @@ export default function SurahViewScreen({ surah, onBack }: { surah: SurahInfo; o
                 autoFocus
               />
 
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={saveReflection}
                 className="bg-gold py-4 rounded-xl items-center shadow-lg shadow-gold/20"
               >
