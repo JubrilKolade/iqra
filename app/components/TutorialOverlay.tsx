@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ScrollView, Modal } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { SlideInUp } from "react-native-reanimated";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 interface StepProps {
   number: number;
@@ -24,6 +25,7 @@ function Step({ number, title, body }: StepProps) {
 }
 
 export function TutorialOverlay({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { colors, isDarkMode } = useAppTheme();
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View className="flex-1 bg-black/80 items-center justify-center p-6">
@@ -31,7 +33,7 @@ export function TutorialOverlay({ visible, onClose }: { visible: boolean; onClos
           entering={SlideInUp.springify()}
           className="bg-bg-card border border-green-dim rounded-card-lg w-full max-h-[80%] overflow-hidden"
         >
-          <LinearGradient colors={["#0F1E0F", "#050C05"]} className="p-6">
+          <LinearGradient colors={isDarkMode ? ["#0F1E0F", "#050C05"] : ["#F4F6F4", "#FDFCF8"]} className="p-6">
             <View className="flex-row justify-between items-center mb-6">
               <Text className="text-xl font-bold text-gold">How to use Iqrā</Text>
               <TouchableOpacity onPress={onClose} className="w-8 h-8 items-center justify-center">
