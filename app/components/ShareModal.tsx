@@ -22,6 +22,7 @@ interface ShareModalProps {
 
 const CARD_THEMES = [
   { id: "dark", colors: ["#050C05", "#0A140A"], text: "#EDE8DC", accent: "#C9A84C" },
+  { id: "light", colors: ["#FDFCF8", "#F4F2E8"], text: "#1A241A", accent: "#A68A34" },
   { id: "gold", colors: ["#C9A84C", "#8A6E2A"], text: "#050C05", accent: "#050C05" },
   { id: "emerald", colors: ["#1E3A1E", "#0F1E0F"], text: "#EDE8DC", accent: "#C9A84C" },
   { id: "midnight", colors: ["#0F172A", "#020617"], text: "#F8FAFC", accent: "#38BDF8" },
@@ -94,7 +95,7 @@ export const ShareModal = ({ visible, onClose, data }: ShareModalProps) => {
                   <View>
                     <Text 
                       className="text-right mb-4" 
-                      style={{ color: theme.text, fontFamily: FONTS.arabicBold, fontSize: 22, lineHeight: 40, writingDirection: "rtl" }}
+                      style={{ color: theme.text, fontFamily: FONTS.arabicBold, fontSize: 22, lineHeight: 40, writingDirection: "rtl" } as any}
                     >
                       {data.arabic}
                     </Text>
