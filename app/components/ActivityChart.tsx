@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, Dimensions } from 'react-native';
 import Svg, { Rect, G, Line, Text as SvgText } from 'react-native-svg';
-import { C, FONTS } from '@/utils/theme';
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from '@/utils/theme';
+import { useAppTheme } from '@/hooks/useAppTheme';
 
 const { width } = Dimensions.get('window');
 const CHART_WIDTH = width - 48; // Padding
@@ -14,6 +15,7 @@ interface ActivityChartProps {
 }
 
 export const ActivityChart = ({ activities }: ActivityChartProps) => {
+  const { colors, isDarkMode } = useAppTheme();
   const maxCount = Math.max(...activities.map(a => a.count), 1);
   const today = new Date();
   
@@ -40,7 +42,7 @@ export const ActivityChart = ({ activities }: ActivityChartProps) => {
           <Line 
             x1="0" y1={CHART_HEIGHT - 20} 
             x2={CHART_WIDTH} y2={CHART_HEIGHT - 20} 
-            stroke={C.greenDim} 
+            stroke={colors.greenDim} 
             strokeWidth="1" 
           />
 
@@ -59,7 +61,7 @@ export const ActivityChart = ({ activities }: ActivityChartProps) => {
                   width={BAR_WIDTH}
                   height={barHeight}
                   rx="4"
-                  fill={isToday ? C.gold : C.greenMid}
+                  fill={isToday ? colors.gold : colors.greenMid}
                   opacity={d.count > 0 ? 1 : 0.1}
                 />
                 
@@ -68,7 +70,7 @@ export const ActivityChart = ({ activities }: ActivityChartProps) => {
                   x={x + BAR_WIDTH / 2}
                   y={CHART_HEIGHT - 5}
                   fontSize="10"
-                  fill={isToday ? C.gold : C.textMuted}
+                  fill={isToday ? colors.gold : colors.textMuted}
                   textAnchor="middle"
                   fontFamily={FONTS.mono}
                 >
