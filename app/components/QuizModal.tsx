@@ -3,7 +3,8 @@ import { View, Text, TouchableOpacity, Modal, ActivityIndicator } from 'react-na
 import * as Haptics from 'expo-haptics';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { API_BASE_URL } from '@/services/api';
-import { C, FONTS } from '@/utils/theme';
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from '@/utils/theme';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { memorizationStore } from '@/store/memorizationStore';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export const QuizModal = ({ visible, surah, ayah, surahName, onClose }: Props) => {
+  const { colors, isDarkMode } = useAppTheme();
   const [loading, setLoading] = useState(true);
   const [words, setWords] = useState<Word[]>([]);
   const [hiddenIndices, setHiddenIndices] = useState<number[]>([]);
@@ -98,12 +100,12 @@ export const QuizModal = ({ visible, surah, ayah, surahName, onClose }: Props) =
   };
 
   const finishQuiz = async (finalAnswers: Record<number, string>) => {
-    let correctCount = 0;
+    let correct = 0;
     hiddenIndices.forEach(idx => {
-      if (finalAnswers[idx] === words[idx].text_uthmani) correctCount++;
+      if (finalAnswers[idx] === words[idx].text_uthmani) correct++;
     });
-    const score = correctCount / hiddenIndices.length;
     
+    const score = Math.round((correct / hiddenIndices.length) * 100);
     await memorizationStore.recordQuizAttempt(surah, ayah, score);
     setIsFinished(true);
   };
@@ -119,18 +121,14 @@ export const QuizModal = ({ visible, surah, ayah, surahName, onClose }: Props) =
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 justify-center items-center bg-black/80 px-6">
-        <Animated.View 
-          entering={ZoomIn} 
-          className="bg-bg-card border border-green-dim w-full rounded-3xl overflow-hidden max-h-[80%]"
-        >
-          <LinearGradient colors={["#0F1E0F", "#071007"]} className="p-6">
-            {/* Header */}
+    <Modal visible={visible} transparent animationType="fade">
+      <View className="flex-1 bg-black/90 justify-center p-6">
+        <Animated.View entering={ZoomIn} className="bg-bg-card border border-green-dim rounded-3xl overflow-hidden">
+          <LinearGradient colors={isDarkMode ? ["#0F1E0F", "#050C05"] : ["#F4F6F4", "#FDFCF8"]} className="p-6">
             <View className="flex-row justify-between items-center mb-6">
               <View>
-                <Text className="text-gold text-[10px] font-bold tracking-widest uppercase">Hifz Challenge</Text>
-                <Text className="text-text-primary font-bold text-lg">{surahName} • {surah}:{ayah}</Text>
+                <Text className="text-gold text-[10px] font-bold tracking-widest uppercase">Ayah Quiz</Text>
+                <Text className="text-text-primary font-bold text-lg">{surahName} {surah}:{ayah}</Text>
               </View>
               <TouchableOpacity onPress={onClose} className="w-8 h-8 rounded-full bg-bg-elevated items-center justify-center border border-green-dim">
                 <Text className="text-text-muted">✕</Text>
@@ -138,82 +136,68 @@ export const QuizModal = ({ visible, surah, ayah, surahName, onClose }: Props) =
             </View>
 
             {loading ? (
-              <View className="py-20 items-center">
-                <ActivityIndicator color={C.gold} />
-                <Text className="text-text-muted mt-4 font-medium">Preparing challenge...</Text>
+              <View className="py-12 items-center">
+                <ActivityIndicator color={colors.gold} />
               </View>
             ) : isFinished ? (
-              <View className="items-center py-10">
-                <Text className="text-5xl mb-4">🏆</Text>
-                <Text className="text-2xl font-bold text-text-primary mb-2">Challenge Complete!</Text>
-                <View className="bg-gold/10 px-4 py-2 rounded-full border border-gold/20 mb-8">
-                  <Text className="text-gold font-bold">Score: {Math.round((Object.values(answers).filter((a, i) => a === words[hiddenIndices[i]].text_uthmani).length / hiddenIndices.length) * 100)}%</Text>
-                </View>
+              <View className="py-10 items-center">
+                <Text className="text-4xl mb-4">🏆</Text>
+                <Text className="text-text-primary text-2xl font-bold mb-2">Well Done!</Text>
+                <Text className="text-text-muted text-center mb-8">
+                  You've completed the quiz for this verse. Your progress has been updated.
+                </Text>
                 <TouchableOpacity 
                   onPress={onClose}
-                  className="w-full py-4 bg-gold rounded-2xl items-center"
+                  className="bg-gold w-full py-4 rounded-full items-center"
                 >
-                  <Text className="text-bg font-bold">Continue Journey</Text>
+                  <Text className="text-bg font-bold">Close Quiz</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View>
-                {/* Verse Display */}
-                <View className="bg-bg-elevated/50 p-6 rounded-2xl border border-dashed border-green-dim mb-8">
-                  <View className="flex-row flex-wrap justify-end gap-y-4">
-                    {[...words].reverse().map((word, i) => {
-                      const originalIdx = words.length - 1 - i;
-                      const isHidden = hiddenIndices.includes(originalIdx);
-                      const isCurrent = isHidden && hiddenIndices[currentIndex] === originalIdx;
-                      const isAnswered = answers[originalIdx] !== undefined;
+                <View className="flex-row flex-wrap justify-end mb-10">
+                  {words.map((word, i) => {
+                    const isHidden = hiddenIndices.includes(i);
+                    const isCurrent = isHidden && hiddenIndices[currentIndex] === i;
+                    const isAnswered = isHidden && answers[i] !== undefined;
+                    const isCorrect = isAnswered && answers[i] === word.text_uthmani;
 
-                      return (
-                        <View key={i} className="mx-1">
-                          {isHidden ? (
-                            <View 
-                              className={`px-3 py-1.5 rounded-lg border min-w-[40px] items-center justify-center ${
-                                isCurrent ? "border-gold bg-gold/5" : 
-                                isAnswered ? "border-green-mid/50 bg-green-mid/10" : "border-green-dim bg-black/20"
-                              }`}
-                            >
-                              <Text 
-                                style={{ 
-                                  fontFamily: FONTS.arabic, 
-                                  fontSize: 20, 
-                                  color: isAnswered ? C.textPrimary : "transparent" 
-                                }}
-                              >
-                                {isAnswered ? answers[originalIdx] : "???"}
-                              </Text>
-                            </View>
-                          ) : (
-                            <Text style={{ fontFamily: FONTS.arabic, fontSize: 22, color: C.textPrimary }}>
-                              {word.text_uthmani}
-                            </Text>
-                          )}
-                        </View>
-                      );
-                    })}
-                  </View>
+                    return (
+                      <View 
+                        key={i} 
+                        className={`mx-1 mb-2 px-2 py-1 rounded-lg border ${
+                          isCurrent ? 'bg-gold/20 border-gold' : 
+                          isAnswered ? (isCorrect ? 'bg-success/20 border-success' : 'bg-danger/20 border-danger') :
+                          isHidden ? 'bg-bg-elevated border-green-dim border-dashed' : 'border-transparent'
+                        }`}
+                      >
+                        <Text 
+                          style={{ 
+                            fontFamily: FONTS.arabicBold, 
+                            fontSize: 24,
+                            color: isHidden ? (isAnswered ? (isCorrect ? colors.success : colors.error) : 'transparent') : colors.textPrimary
+                          }}
+                        >
+                          {word.text_uthmani}
+                        </Text>
+                      </View>
+                    );
+                  })}
                 </View>
 
-                {/* Question Info */}
-                <View className="items-center mb-6">
-                  <Text className="text-text-muted text-xs uppercase tracking-widest">
-                    Select the missing word ({currentIndex + 1} of {hiddenIndices.length})
+                <View className="gap-3">
+                  <Text className="text-text-muted text-[10px] font-bold uppercase tracking-widest text-center mb-2">
+                    Pick the missing word:
                   </Text>
-                </View>
-
-                {/* Options */}
-                <View className="flex-row flex-wrap gap-3">
-                  {options.map((opt, i) => (
-                    <TouchableOpacity
+                  {options.map((option, i) => (
+                    <TouchableOpacity 
                       key={i}
-                      onPress={() => handleSelect(opt)}
-                      activeOpacity={0.7}
-                      className="w-[47%] py-4 bg-bg-elevated border border-green-dim rounded-2xl items-center justify-center"
+                      onPress={() => handleSelect(option)}
+                      className="bg-bg-elevated border border-green-dim py-4 px-6 rounded-2xl items-center"
                     >
-                      <Text style={{ fontFamily: FONTS.arabic, fontSize: 20, color: C.gold }}>{opt}</Text>
+                      <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 20, color: colors.textPrimary }}>
+                        {option}
+                      </Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -223,5 +207,5 @@ export const QuizModal = ({ visible, surah, ayah, surahName, onClose }: Props) =
         </Animated.View>
       </View>
     </Modal>
-  );
+  )
 };
