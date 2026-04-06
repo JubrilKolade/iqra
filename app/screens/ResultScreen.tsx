@@ -10,7 +10,8 @@ import Animated, {
 import { MatchResult, WordData } from "@/services/api";
 import { useHistory } from "@/store/historyStore";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 function AudioPlayerSection({ result }: { result: MatchResult }) {
   const audioUrl = `https://everyayah.com/data/Alafasy_128kbps/${String(result.surah).padStart(3, "0")}${String(result.ayah).padStart(3, "0")}.mp3`;
@@ -27,7 +28,7 @@ function AudioPlayerSection({ result }: { result: MatchResult }) {
   };
 
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       onPress={togglePlayback}
       className="flex-row items-center gap-3 px-4 py-3 rounded-full bg-gold/10 border border-gold/20 mb-4"
       activeOpacity={0.7}
@@ -51,12 +52,13 @@ function AudioPlayerSection({ result }: { result: MatchResult }) {
 }
 
 function ConfidenceBadge({ value }: { value: number }) {
+  const { colors } = useAppTheme();
   const w = useSharedValue(0);
   useEffect(() => {
     w.value = withDelay(400, withTiming(value / 100, { duration: 1200, easing: Easing.bezier(0.33, 1, 0.68, 1) }));
   }, []);
   const fillStyle = useAnimatedStyle(() => ({ width: `${w.value * 100}%` as any }));
-  const color = value >= 80 ? C.gold : value >= 60 ? C.green : C.error;
+  const color = value >= 80 ? colors.gold : value >= 60 ? colors.green : colors.error;
   return (
     <View className="gap-1.5">
       <Text className="text-[22px] font-extrabold tracking-tight" style={{ color }}>{value}%</Text>
@@ -73,6 +75,7 @@ function ConfidenceBadge({ value }: { value: number }) {
 function WordChip({ word, highlighted, onPress }: {
   word: WordData; highlighted: boolean; onPress?: () => void;
 }) {
+  const { colors } = useAppTheme();
   const scale = useSharedValue(1);
   const bgOpacity = useSharedValue(0);
   useEffect(() => {
@@ -87,7 +90,7 @@ function WordChip({ word, highlighted, onPress }: {
   const chipStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const bgStyle = useAnimatedStyle(() => ({
     opacity: bgOpacity.value,
-    backgroundColor: C.gold + "1E",
+    backgroundColor: colors.gold + "1E",
     position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 10,
   }));
   return (
@@ -96,12 +99,12 @@ function WordChip({ word, highlighted, onPress }: {
         className="items-center px-2.5 py-2 rounded-[10px] border border-green-dim bg-bg-elevated min-w-[52px] overflow-hidden">
         <Animated.View style={bgStyle} />
         <Text className="text-[22px] text-center"
-          style={{ fontFamily: FONTS.arabicBold, color: highlighted ? C.gold : C.textPrimary }}>
+          style={{ fontFamily: FONTS.arabicBold, color: highlighted ? colors.gold : colors.textPrimary }}>
           {word.text_uthmani}
         </Text>
         {word.transliteration ? (
           <Text className="text-[10px] text-center mt-0.5 italic"
-            style={{ color: highlighted ? C.textSecondary : C.textMuted }}>
+            style={{ color: highlighted ? colors.textSecondary : colors.textMuted }}>
             {word.transliteration}
           </Text>
         ) : null}
@@ -155,11 +158,12 @@ function WordByWordSection({ words, autoStart }: { words: WordData[]; autoStart:
 }
 
 function AyahDisplay({ result }: { result: MatchResult }) {
+  const { colors } = useAppTheme();
   const [tab, setTab] = useState<"trans" | "meaning" | "words">("trans");
   const TABS = [
-    { key: "trans",   label: "Transliteration" },
+    { key: "trans", label: "Transliteration" },
     { key: "meaning", label: "Translation" },
-    { key: "words",   label: "Word by Word" },
+    { key: "words", label: "Word by Word" },
   ] as const;
   return (
     <Animated.View entering={FadeInDown.delay(200).duration(600).springify()}
@@ -174,12 +178,12 @@ function AyahDisplay({ result }: { result: MatchResult }) {
         </View>
       </View>
       <View className="p-4 pt-3">
-        <LinearGradient colors={[C.bgElevated, C.bgCard]} className="rounded-card p-5 border border-green-dim items-end gap-2">
+        <LinearGradient colors={[colors.bgElevated, colors.bgCard]} className="rounded-card p-5 border border-green-dim items-end gap-2">
           <Text className="text-right w-full"
-            style={{ fontFamily: FONTS.arabicBold, fontSize: 28, color: C.textPrimary, lineHeight: 52, writingDirection: "rtl" }}>
+            style={{ fontFamily: FONTS.arabicBold, fontSize: 28, color: colors.textPrimary, lineHeight: 52, writingDirection: "rtl" } as any}>
             {result.text_uthmani}
           </Text>
-          <Text style={{ fontFamily: FONTS.arabic, fontSize: 20, color: C.gold, opacity: 0.6 }}>۝{result.ayah}</Text>
+          <Text style={{ fontFamily: FONTS.arabic, fontSize: 20, color: colors.gold, opacity: 0.6 }}>۝{result.ayah}</Text>
         </LinearGradient>
       </View>
       <View className="flex-row border-t border-green-dim px-1 pt-1">
@@ -227,13 +231,14 @@ interface Props {
 }
 
 export default function ResultScreen({ result, onReset, backLabel = "← Listen Again", saveToHistory = true }: Props) {
+  const { colors, isDarkMode } = useAppTheme();
   const { add } = useHistory();
   useEffect(() => { if (saveToHistory) add(result); }, [result.verse_key]);
   const handleReset = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onReset(); };
 
   return (
     <View className="flex-1 bg-bg">
-      <LinearGradient colors={[C.bg, "#071007", C.bg]} className="absolute inset-0" />
+      <LinearGradient colors={[colors.bg, isDarkMode ? "#071007" : "#F0F0E0", colors.bg]} className="absolute inset-0" />
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
         <View className="flex-row items-center justify-between px-5 py-3 border-b border-green-dim">
           <TouchableOpacity onPress={handleReset}
@@ -248,10 +253,10 @@ export default function ResultScreen({ result, onReset, backLabel = "← Listen 
           <Animated.View entering={SlideInUp.delay(100).duration(500).springify()}
             className="rounded-card-lg overflow-hidden mb-4"
             style={{ shadowColor: "#000", shadowOffset: { width: 0, height: 8 }, shadowRadius: 20, shadowOpacity: 0.5, elevation: 10 }}>
-            <LinearGradient colors={["#132518", "#0A1A0A"]}
+            <LinearGradient colors={isDarkMode ? ["#132518", "#0A1A0A"] : ["#F4F6F4", "#E8ECE8"]}
               className="border border-gold-dim/30 rounded-card-lg p-5">
               <Text className="absolute right-2.5 top-2.5 opacity-60" pointerEvents="none"
-                style={{ fontFamily: FONTS.arabicBold, fontSize: 96, color: C.goldFaint }}>
+                style={{ fontFamily: FONTS.arabicBold, fontSize: 96, color: colors.goldFaint }}>
                 {result.surah_name_arabic}
               </Text>
               <View className="flex-row justify-between items-start">
@@ -266,7 +271,7 @@ export default function ResultScreen({ result, onReset, backLabel = "← Listen 
                     {result.surah_name_meaning}
                   </Text>
                 </View>
-                <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 38, color: C.gold, lineHeight: 52 }}>
+                <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 38, color: colors.gold, lineHeight: 52 }}>
                   {result.surah_name_arabic}
                 </Text>
               </View>
@@ -281,8 +286,8 @@ export default function ResultScreen({ result, onReset, backLabel = "← Listen 
           <Animated.View entering={FadeInDown.delay(400).duration(500)} className="flex-row gap-2 mb-4">
             {[
               { label: "HASHES\nMATCHED", value: String(result.matched_hashes) },
-              { label: "QUERY\nHASHES",   value: String(result.query_hashes) },
-              { label: "TIME\nOFFSET",    value: `${result.time_offset.toFixed(1)}s` },
+              { label: "QUERY\nHASHES", value: String(result.query_hashes) },
+              { label: "TIME\nOFFSET", value: `${result.time_offset.toFixed(1)}s` },
             ].map((m) => (
               <View key={m.label} className="flex-1 bg-bg-card border border-green-dim rounded-card p-3 items-center gap-1">
                 <Text className="text-base font-extrabold text-text-primary">{m.value}</Text>
@@ -295,9 +300,9 @@ export default function ResultScreen({ result, onReset, backLabel = "← Listen 
           <Animated.View entering={FadeInDown.delay(500).duration(500)}>
             <TouchableOpacity onPress={handleReset}
               className="rounded-card-lg overflow-hidden border border-gold-dim/30" activeOpacity={0.8}>
-              <LinearGradient colors={[C.goldDim + "44", C.goldGhost]}
+              <LinearGradient colors={[colors.goldDim + "44", colors.goldGhost]}
                 className="flex-row items-center justify-center gap-2.5 py-[18px]">
-                <Text className="text-xl" style={{ color: C.gold }}>◎</Text>
+                <Text className="text-xl" style={{ color: colors.gold }}>◎</Text>
                 <Text className="text-base font-semibold text-gold">Listen Again</Text>
               </LinearGradient>
             </TouchableOpacity>
