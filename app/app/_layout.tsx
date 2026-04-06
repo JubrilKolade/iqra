@@ -11,7 +11,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { C, FONTS } from "@/utils/theme";
+import { useColorScheme } from "nativewind";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
 import { NotificationService } from "@/services/NotificationService";
 import OnboardingScreen from "@/screens/OnboardingScreen";
 import React, { useState } from "react";
@@ -36,10 +37,25 @@ export default function RootLayout() {
     NotoSansArabic_700Bold,
   });
 
+  const { colorScheme, setColorScheme } = useColorScheme();
+  const isDarkMode = colorScheme === "dark";
+
   useEffect(() => {
     // Check if onboarding is completed
     AsyncStorage.getItem(ONBOARDING_KEY).then((val) => {
       setShowOnboarding(val !== "true");
+    });
+
+    // Handle theme persistence
+    AsyncStorage.getItem("quran_listen_settings_v1").then((raw) => {
+      if (raw) {
+        try {
+          const s = JSON.parse(raw);
+          if (s.theme) {
+            setColorScheme(s.theme);
+          }
+        } catch {}
+      }
     });
 
     // Setup Notifications
@@ -76,9 +92,11 @@ export default function RootLayout() {
     }
   }, [fontsLoaded]);
 
+  const currentColors = isDarkMode ? DARK_COLORS : LIGHT_COLORS;
+
   if (!fontsLoaded || showOnboarding === null) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ flex: 1, backgroundColor: currentColors.bg, alignItems: "center", justifyContent: "center" }}>
         <View className="items-center gap-4">
           <Image 
             source={require("../assets/images/splash-icon.png")} 
@@ -93,7 +111,7 @@ export default function RootLayout() {
             </Text>
           </View>
         </View>
-        <ActivityIndicator color={C.gold} size="small" style={{ position: "absolute", bottom: 60 }} />
+        <ActivityIndicator color={currentColors.gold} size="small" style={{ position: "absolute", bottom: 60 }} />
       </View>
     );
   }
@@ -101,7 +119,7 @@ export default function RootLayout() {
   if (showOnboarding) {
     return (
       <SafeAreaProvider>
-        <StatusBar style="light" backgroundColor={C.bg} />
+        <StatusBar style={isDarkMode ? "light" : "dark"} backgroundColor={currentColors.bg} />
         <OnboardingScreen 
           onFinish={() => {
             AsyncStorage.setItem(ONBOARDING_KEY, "true");
@@ -114,11 +132,11 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" backgroundColor={C.bg} />
+      <StatusBar style={isDarkMode ? "light" : "dark"} backgroundColor={currentColors.bg} />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: C.bg },
+          contentStyle: { backgroundColor: currentColors.bg },
           animation: "fade_from_bottom",
           animationDuration: 350,
         }}

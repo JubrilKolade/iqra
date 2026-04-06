@@ -1,7 +1,8 @@
 import { Tabs } from "expo-router";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import React from "react";
 
 const TABS = [
@@ -13,9 +14,10 @@ const TABS = [
 ] as const;
 
 function CustomTabBar({ state, navigation }: any) {
+  const { colors, isDarkMode } = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: "#070F07", paddingBottom: Math.max(insets.bottom, 12) }}>
+    <View style={{ backgroundColor: isDarkMode ? "#070F07" : "#F4F6F4", paddingBottom: Math.max(insets.bottom, 12) }}>
       <View className="h-px bg-green-dim mx-6" />
       <View className="flex-row px-4 pt-2.5">
         {state.routes.map((route: any, index: number) => {
@@ -34,13 +36,13 @@ function CustomTabBar({ state, navigation }: any) {
               )}
               <Text
                 className="text-base leading-5"
-                style={{ fontFamily: FONTS.arabic, color: isFocused ? C.gold : "#2A4A2A" }}
+                style={{ fontFamily: FONTS.arabic, color: isFocused ? colors.gold : (isDarkMode ? "#2A4A2A" : "#A0B0A0") }}
               >
                 {tab.arabic}
               </Text>
               <Text
                 className="text-[10px] font-medium tracking-[0.5px]"
-                style={{ color: isFocused ? C.textSecondary : "#2A4A2A" }}
+                style={{ color: isFocused ? colors.textSecondary : (isDarkMode ? "#2A4A2A" : "#A0B0A0") }}
               >
                 {tab.label}
               </Text>

@@ -6,17 +6,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: "#050C05",
-        "bg-card": "#0A180A",
-        gold: "#C6A55C",
-        "gold-bright": "#EAD196",
-        "gold-dim": "#8A6D3B",
-        "gold-ghost": "rgba(198, 165, 92, 0.15)",
-        "green-dim": "#1A2E1A",
-        "text-primary": "#F5F5F5",
-        "text-secondary": "#A8B8A8",
-        "text-muted": "#607060",
-        danger: "#FF4D4D",
+        bg: "var(--bg)",
+        "bg-card": "var(--bg-card)",
+        gold: "var(--gold)",
+        "gold-bright": "var(--gold-bright)",
+        "gold-dim": "var(--gold-dim)",
+        "gold-ghost": "var(--gold-ghost)",
+        "green-dim": "var(--green-dim)",
+        "text-primary": "var(--text-primary)",
+        "text-secondary": "var(--text-secondary)",
+        "text-muted": "var(--text-muted)",
+        danger: "var(--danger)",
       },
       borderRadius: {
         card: "24px",
