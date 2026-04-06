@@ -1,7 +1,8 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONTS } from "@/utils/theme";
+import { C, FONTS, LIGHT_COLORS, DARK_COLORS } from "@/utils/theme";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 interface Props {
   surah: number; ayah: number; nameEnglish: string; nameArabic: string;
@@ -13,15 +14,16 @@ export function SurahBadge({
   surah, ayah, nameEnglish, nameArabic, meaning, confidence, 
   timestamp, isFavorite, onToggleFavorite, onPress 
 }: Props) {
+  const { colors, isDarkMode } = useAppTheme();
   const timeStr = timestamp
     ? new Date(timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
     : null;
-  const confColor = confidence >= 80 ? C.gold : confidence >= 60 ? C.green : C.error;
+  const confColor = confidence >= 80 ? colors.gold : confidence >= 60 ? colors.green : colors.error;
 
   return (
     <View className="mb-2.5 relative">
       <TouchableOpacity onPress={onPress} activeOpacity={0.75}>
-        <LinearGradient colors={["#0F1E0F", "#0A140A"]}
+        <LinearGradient colors={isDarkMode ? ["#0F1E0F", "#0A140A"] : ["#F4F6F4", "#E8ECE8"]}
           className="flex-row items-center gap-3.5 p-4 rounded-card border border-green-dim">
           <View className="w-11 h-11 rounded-full bg-bg-elevated border border-gold-dim/30 items-center justify-center shrink-0">
             <Text className="text-[15px] font-bold text-gold">{surah}</Text>
@@ -32,7 +34,7 @@ export function SurahBadge({
             <Text className="text-[11px] text-text-muted mt-0.5">Ayah {ayah}</Text>
           </View>
           <View className="items-end gap-1">
-            <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 20, color: C.gold }}>{nameArabic}</Text>
+            <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 20, color: colors.gold }}>{nameArabic}</Text>
             <View className="flex-row items-center gap-1 px-2 py-[3px] rounded-full border bg-bg-card"
               style={{ borderColor: confColor + "66" }}>
               <View className="w-[5px] h-[5px] rounded-full" style={{ backgroundColor: confColor }} />
